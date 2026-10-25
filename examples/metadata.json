@@ -1,0 +1,25 @@
+{
+  "seeds": 30,
+  "start_seed": 0,
+  "config": {
+    "horizon": 50,
+    "arrival": 0.3,
+    "capacity": 20,
+    "charge_rate": 5,
+    "release_missed": false,
+    "layout": "distributed",
+    "attack_budget": 5
+  },
+  "scenario_names": [
+    "threshold",
+    "early",
+    "reserve",
+    "coordinated",
+    "honest_release",
+    "attack_A",
+    "attack_B",
+    "release_A",
+    "release_B",
+    "central"
+  ]
+}

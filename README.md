@@ -1,0 +1,145 @@
+# Competing Robot Fleets Sharing Limited Charging Stations
+
+Runnable Workshop 1 prototype for Joyce Huang's 6.S974 Fall 2026 wargame.
+Python 3.10+; no third-party packages, downloads, or API keys required.
+
+## Quick start
+
+Unzip the archive and open a terminal inside `warehouse-wargame`.
+On Windows, use `py` instead of `python` if needed.
+
+```sh
+python -m warehouse demo --seed 0
+python -m warehouse demo --seed 0 --attacker A --release
+python -m warehouse experiment --seeds 30
+python -m unittest discover -s tests -v
+```
+
+The demo prints deliveries and charger events and writes a complete JSON trace
+(robots, actions, tasks, and reservations at every turn). Experiments produce
+`results/runs.csv`, `results/summary.md`, and `results/metadata.json`.
+Committed `examples/` files show a reproducible run and the 30-seed comparison.
+Run `python -m warehouse demo --help` for policy, layout, and output options.
+
+## Model and sequence of play
+
+Nodes 0–11 form a 3-row × 4-column grid, numbered row-major. Horizontal and
+vertical neighbors are connected; moving across a row boundary is forbidden.
+There are three robots per fleet and 50 turns, numbered 0–49. Each robot carries
+one item. Fleets have independent tasks, maximize their own payoff, and do not
+collide or obstruct paths. Distributed ports are at nodes 5 and 6; the central
+layout has two independent ports at node 5. Port IDs are 0 and 1.
+
+1. Each fleet independently receives a task with probability 0.3.
+2. Each controller observes its own robots/batteries and pending tasks, plus
+   public port occupants and reservation ownership. Opponent tasks, deadlines,
+   and batteries are hidden. Both controllers decide before either acts.
+3. New booking requests are randomly ordered to break simultaneous ties.
+   Existing reservations keep priority. Each robot may request one new slot
+   per turn and hold at most two future slots within the next five turns;
+   it cannot reserve both ports for the same turn.
+4. Each robot moves one edge, picks, drops, waits, or requests charging at its
+   current port. A reserved owner has priority. Otherwise the earliest
+   continuously waiting charge requester wins, with random ties. A missed
+   reservation blocks the port unless automatic release is enabled; then a
+   waiting robot can charge immediately. Robots may share a node, but only one
+   can charge at each port each turn.
+5. Drop-offs on the deadline count as on time. Remaining due tasks expire;
+   expired carried goods are removed. Current reservations expire.
+
+Capacity is 20, initial battery is uniform integer 10–20, charge adds 5 up to
+capacity, and moving/picking/dropping each costs 1. Waiting/charging cost 0.
+Invalid or unaffordable actions do nothing. Fleet payoff is
+`10 * completed - 5 * missed - 0.1 * energy`.
+
+Implementation assumptions filling gaps in Deliverable 1: pickup and drop are
+uniform distinct grid nodes; deadline slack is uniform integer 10–18 and is
+capped at turn 49; initial robot positions are nodes 0/4/8 and 3/7/11. Thus all
+created tasks are due within the game, and very late arrivals may be impossible.
+Fleet labels represent incoming/outgoing operations abstractly: distinct dock
+and storage zones are not modeled. Zero-battery robots away from chargers
+remain stranded. An arrival to a port cannot charge until a later turn.
+These choices should be varied before treating results as substantive evidence.
+
+## Policies, attacks, defenses
+
+- `threshold`: earliest-deadline feasible task selection; seek a reachable
+  charger below 30% battery or if battery cannot cover a task and return to a
+  charger. Robots reselect unpicked tasks each turn; carried tasks stay assigned.
+- `early`: the same rule with a 50% threshold.
+- `reserve`: the 30% rule plus future slot requests while seeking charge.
+- `coordinated` experiment: a neutral greedy five-step booking heuristic with
+  both fleets' battery information, built on the early policy. Lowest-battery
+  robots receive reachable free future slots first. It does not see future
+  arrivals. It is **not** an ILP, optimal scheduler, or upper bound, and its
+  information advantage confounds a pure coordination comparison.
+- Hoarding: an attacker replaces one eligible robot's booking request with a
+  next-turn request without changing its travel action that turn, up to five attempts per
+  game. An attempt counts even if rejected. The robot may coincidentally use
+  the slot; subsequent decisions honor outstanding bookings, so fake bookings can
+  also disrupt the attacker's routes. This is a simple bounded manipulation, not an optimized attacker.
+- Defense: instantly release a missed current slot to a waiting requester.
+
+The experiment swaps attacker roles and compares attacks to same-seed honest
+play under the **same defense**. It also includes a capacity-matched central
+layout. Policy randomness and exogenous arrivals use separate seeded streams;
+arrivals and initial batteries are identical across scenarios. Allocation
+random draws can diverge as scenarios evolve.
+
+## Evidence and limitations
+
+The summary reports total on-time value, the lower fleet completion rate, wasted
+reserved slots, paired attacker payoff gains, and victim task value losses.
+The CSV additionally records energy, charging waits, no-shows, charged slots,
+missed tasks, and per-fleet payoff. Waiting measures unsuccessful charge requests
+at ports, not travel time. A wasted slot is a blocked no-show slot under the
+baseline, whether or not anyone wanted to use it. No-shows remain counted when
+release is enabled. A fleet with zero arrivals has completion rate zero by convention.
+
+Intervals are descriptive normal-approximation 95% intervals across seeds.
+Thirty seeds and a single parameter setting do not establish equilibrium,
+optimality, statistical significance, or general robustness. Hoarding need not
+be profitable. The prototype deliberately reports negative effects too.
+
+## Files
+
+- `warehouse/model.py`: state, observations, reservation arbitration, transitions, invariants.
+- `warehouse/policies.py`: decentralized policies using only filtered observations.
+- `warehouse/__main__.py`: CLI, trace export, matched-seed experiment/report generation.
+- `tests/test_game.py`: deterministic behavior, privacy, capacity, reservation limits,
+  deadline semantics, battery bounds, attack budgets, and scenario integration.
+- `examples/`: generated evidence, not manually invented results.
+
+## Workshop 2
+
+Add Exp3 selection with distinct training/evaluation seeds; tune reward scaling;
+add urgency-based allocation before introducing false-urgency attacks; add
+no-show booking timeouts; implement outages with equal failed-port capacity;
+measure recovery and worst-decile performance; evaluate asymmetric workloads
+and attack budgets. Improve the coordinated benchmark with explicit route and
+battery feasibility over its planning horizon. No learning, false urgency,
+outages, or optimal scheduling is claimed in this prototype.
+
+## Git and GitHub
+
+The ZIP includes an initialized local Git repository and initial commit.
+There is no remote configured. To publish using GitHub CLI after logging in:
+
+```sh
+gh repo create warehouse-wargame --private --source=. --remote=origin --push
+```
+
+Alternatively create an empty GitHub repository (without README/license), then:
+
+```sh
+git remote add origin https://github.com/YOUR_USERNAME/warehouse-wargame.git
+git push -u origin main
+```
+
+If you distribute source without `.git`, first run `git init -b main`,
+`git add .`, and `git commit -m "Initial runnable prototype"`.
+No license has been chosen; add one if you want to grant reuse rights.
+
+This implementation follows the supplied Deliverable 1 proposal and Workshop 1
+prototype requirements. It is a simplified academic testbed, not production
+robot-control software. The written report and slides are separate deliverables.

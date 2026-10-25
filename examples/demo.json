@@ -1,0 +1,9477 @@
+{
+  "result": {
+    "seed": 0,
+    "config": {
+      "horizon": 50,
+      "arrival": 0.3,
+      "capacity": 20,
+      "charge_rate": 5,
+      "release_missed": true,
+      "layout": "distributed",
+      "attack_budget": 5
+    },
+    "fleets": {
+      "A": {
+        "arrived": 17,
+        "completed": 11,
+        "missed": 6,
+        "energy": 91,
+        "wait": 0,
+        "attacks": 5,
+        "payoff": 70.9,
+        "completion_rate": 0.6470588235294118
+      },
+      "B": {
+        "arrived": 10,
+        "completed": 8,
+        "missed": 2,
+        "energy": 78,
+        "wait": 3,
+        "attacks": 0,
+        "payoff": 62.2,
+        "completion_rate": 0.8
+      }
+    },
+    "wasted_slots": 0,
+    "no_shows": 5,
+    "charged_slots": 26,
+    "total_value": 190,
+    "min_completion_rate": 0.6470588235294118
+  },
+  "trace": [
+    {
+      "t": 0,
+      "actions": {
+        "A0": [
+          "wait",
+          null
+        ],
+        "A1": [
+          "wait",
+          null
+        ],
+        "A2": [
+          "wait",
+          null
+        ],
+        "B0": [
+          "wait",
+          null
+        ],
+        "B1": [
+          "wait",
+          null
+        ],
+        "B2": [
+          "wait",
+          null
+        ]
+      },
+      "events": [],
+      "robots": [
+        {
+          "id": "A0",
+          "fleet": "A",
+          "node": 0,
+          "battery": 11,
+          "cargo": null
+        },
+        {
+          "id": "A1",
+          "fleet": "A",
+          "node": 4,
+          "battery": 17,
+          "cargo": null
+        },
+        {
+          "id": "A2",
+          "fleet": "A",
+          "node": 8,
+          "battery": 10,
+          "cargo": null
+        },
+        {
+          "id": "B0",
+          "fleet": "B",
+          "node": 3,
+          "battery": 16,
+          "cargo": null
+        },
+        {
+          "id": "B1",
+          "fleet": "B",
+          "node": 7,
+          "battery": 18,
+          "cargo": null
+        },
+        {
+          "id": "B2",
+          "fleet": "B",
+          "node": 11,
+          "battery": 15,
+          "cargo": null
+        }
+      ],
+      "reservations": [
+        {
+          "time": 1,
+          "port": 0,
+          "robot": "A0"
+        }
+      ],
+      "tasks": []
+    },
+    {
+      "t": 1,
+      "actions": {
+        "A0": [
+          "move",
+          1
+        ],
+        "A1": [
+          "wait",
+          null
+        ],
+        "A2": [
+          "wait",
+          null
+        ],
+        "B0": [
+          "move",
+          2
+        ],
+        "B1": [
+          "wait",
+          null
+        ],
+        "B2": [
+          "wait",
+          null
+        ]
+      },
+      "events": [
+        "port 0: no-show A0"
+      ],
+      "robots": [
+        {
+          "id": "A0",
+          "fleet": "A",
+          "node": 1,
+          "battery": 10,
+          "cargo": null
+        },
+        {
+          "id": "A1",
+          "fleet": "A",
+          "node": 4,
+          "battery": 17,
+          "cargo": null
+        },
+        {
+          "id": "A2",
+          "fleet": "A",
+          "node": 8,
+          "battery": 10,
+          "cargo": null
+        },
+        {
+          "id": "B0",
+          "fleet": "B",
+          "node": 2,
+          "battery": 15,
+          "cargo": null
+        },
+        {
+          "id": "B1",
+          "fleet": "B",
+          "node": 7,
+          "battery": 18,
+          "cargo": null
+        },
+        {
+          "id": "B2",
+          "fleet": "B",
+          "node": 11,
+          "battery": 15,
+          "cargo": null
+        }
+      ],
+      "reservations": [
+        {
+          "time": 2,
+          "port": 1,
+          "robot": "A0"
+        }
+      ],
+      "tasks": [
+        {
+          "id": 0,
+          "fleet": "B",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 17,
+          "value": 10,
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "t": 2,
+      "actions": {
+        "A0": [
+          "move",
+          2
+        ],
+        "A1": [
+          "wait",
+          null
+        ],
+        "A2": [
+          "wait",
+          null
+        ],
+        "B0": [
+          "move",
+          1
+        ],
+        "B1": [
+          "wait",
+          null
+        ],
+        "B2": [
+          "wait",
+          null
+        ]
+      },
+      "events": [
+        "port 1: no-show A0"
+      ],
+      "robots": [
+        {
+          "id": "A0",
+          "fleet": "A",
+          "node": 2,
+          "battery": 9,
+          "cargo": null
+        },
+        {
+          "id": "A1",
+          "fleet": "A",
+          "node": 4,
+          "battery": 17,
+          "cargo": null
+        },
+        {
+          "id": "A2",
+          "fleet": "A",
+          "node": 8,
+          "battery": 10,
+          "cargo": null
+        },
+        {
+          "id": "B0",
+          "fleet": "B",
+          "node": 1,
+          "battery": 14,
+          "cargo": null
+        },
+        {
+          "id": "B1",
+          "fleet": "B",
+          "node": 7,
+          "battery": 18,
+          "cargo": null
+        },
+        {
+          "id": "B2",
+          "fleet": "B",
+          "node": 11,
+          "battery": 15,
+          "cargo": null
+        }
+      ],
+      "reservations": [
+        {
+          "time": 3,
+          "port": 0,
+          "robot": "A0"
+        }
+      ],
+      "tasks": [
+        {
+          "id": 0,
+          "fleet": "B",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 17,
+          "value": 10,
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "t": 3,
+      "actions": {
+        "A0": [
+          "move",
+          1
+        ],
+        "A1": [
+          "wait",
+          null
+        ],
+        "A2": [
+          "wait",
+          null
+        ],
+        "B0": [
+          "move",
+          0
+        ],
+        "B1": [
+          "wait",
+          null
+        ],
+        "B2": [
+          "wait",
+          null
+        ]
+      },
+      "events": [
+        "port 0: no-show A0"
+      ],
+      "robots": [
+        {
+          "id": "A0",
+          "fleet": "A",
+          "node": 1,
+          "battery": 8,
+          "cargo": null
+        },
+        {
+          "id": "A1",
+          "fleet": "A",
+          "node": 4,
+          "battery": 17,
+          "cargo": null
+        },
+        {
+          "id": "A2",
+          "fleet": "A",
+          "node": 8,
+          "battery": 10,
+          "cargo": null
+        },
+        {
+          "id": "B0",
+          "fleet": "B",
+          "node": 0,
+          "battery": 13,
+          "cargo": null
+        },
+        {
+          "id": "B1",
+          "fleet": "B",
+          "node": 7,
+          "battery": 18,
+          "cargo": null
+        },
+        {
+          "id": "B2",
+          "fleet": "B",
+          "node": 11,
+          "battery": 15,
+          "cargo": null
+        }
+      ],
+      "reservations": [
+        {
+          "time": 4,
+          "port": 1,
+          "robot": "A0"
+        }
+      ],
+      "tasks": [
+        {
+          "id": 0,
+          "fleet": "B",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 17,
+          "value": 10,
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "t": 4,
+      "actions": {
+        "A0": [
+          "move",
+          2
+        ],
+        "A1": [
+          "wait",
+          null
+        ],
+        "A2": [
+          "wait",
+          null
+        ],
+        "B0": [
+          "move",
+          1
+        ],
+        "B1": [
+          "move",
+          6
+        ],
+        "B2": [
+          "wait",
+          null
+        ]
+      },
+      "events": [
+        "port 1: no-show A0"
+      ],
+      "robots": [
+        {
+          "id": "A0",
+          "fleet": "A",
+          "node": 2,
+          "battery": 7,
+          "cargo": null
+        },
+        {
+          "id": "A1",
+          "fleet": "A",
+          "node": 4,
+          "battery": 17,
+          "cargo": null
+        },
+        {
+          "id": "A2",
+          "fleet": "A",
+          "node": 8,
+          "battery": 10,
+          "cargo": null
+        },
+        {
+          "id": "B0",
+          "fleet": "B",
+          "node": 1,
+          "battery": 12,
+          "cargo": null
+        },
+        {
+          "id": "B1",
+          "fleet": "B",
+          "node": 6,
+          "battery": 17,
+          "cargo": null
+        },
+        {
+          "id": "B2",
+          "fleet": "B",
+          "node": 11,
+          "battery": 15,
+          "cargo": null
+        }
+      ],
+      "reservations": [
+        {
+          "time": 5,
+          "port": 0,
+          "robot": "A0"
+        }
+      ],
+      "tasks": [
+        {
+          "id": 0,
+          "fleet": "B",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 17,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 1,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 4,
+          "deadline": 16,
+          "value": 10,
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "t": 5,
+      "actions": {
+        "A0": [
+          "move",
+          1
+        ],
+        "A1": [
+          "wait",
+          null
+        ],
+        "A2": [
+          "wait",
+          null
+        ],
+        "B0": [
+          "move",
+          2
+        ],
+        "B1": [
+          "move",
+          5
+        ],
+        "B2": [
+          "wait",
+          null
+        ]
+      },
+      "events": [
+        "port 0: no-show A0"
+      ],
+      "robots": [
+        {
+          "id": "A0",
+          "fleet": "A",
+          "node": 1,
+          "battery": 6,
+          "cargo": null
+        },
+        {
+          "id": "A1",
+          "fleet": "A",
+          "node": 4,
+          "battery": 17,
+          "cargo": null
+        },
+        {
+          "id": "A2",
+          "fleet": "A",
+          "node": 8,
+          "battery": 10,
+          "cargo": null
+        },
+        {
+          "id": "B0",
+          "fleet": "B",
+          "node": 2,
+          "battery": 11,
+          "cargo": null
+        },
+        {
+          "id": "B1",
+          "fleet": "B",
+          "node": 5,
+          "battery": 16,
+          "cargo": null
+        },
+        {
+          "id": "B2",
+          "fleet": "B",
+          "node": 11,
+          "battery": 15,
+          "cargo": null
+        }
+      ],
+      "reservations": [],
+      "tasks": [
+        {
+          "id": 0,
+          "fleet": "B",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 17,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 1,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 4,
+          "deadline": 16,
+          "value": 10,
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "t": 6,
+      "actions": {
+        "A0": [
+          "move",
+          5
+        ],
+        "A1": [
+          "move",
+          8
+        ],
+        "A2": [
+          "wait",
+          null
+        ],
+        "B0": [
+          "pick",
+          1
+        ],
+        "B1": [
+          "move",
+          4
+        ],
+        "B2": [
+          "wait",
+          null
+        ]
+      },
+      "events": [],
+      "robots": [
+        {
+          "id": "A0",
+          "fleet": "A",
+          "node": 5,
+          "battery": 5,
+          "cargo": null
+        },
+        {
+          "id": "A1",
+          "fleet": "A",
+          "node": 8,
+          "battery": 16,
+          "cargo": null
+        },
+        {
+          "id": "A2",
+          "fleet": "A",
+          "node": 8,
+          "battery": 10,
+          "cargo": null
+        },
+        {
+          "id": "B0",
+          "fleet": "B",
+          "node": 2,
+          "battery": 10,
+          "cargo": 1
+        },
+        {
+          "id": "B1",
+          "fleet": "B",
+          "node": 4,
+          "battery": 15,
+          "cargo": null
+        },
+        {
+          "id": "B2",
+          "fleet": "B",
+          "node": 11,
+          "battery": 15,
+          "cargo": null
+        }
+      ],
+      "reservations": [
+        {
+          "time": 7,
+          "port": 0,
+          "robot": "A0"
+        }
+      ],
+      "tasks": [
+        {
+          "id": 0,
+          "fleet": "B",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 17,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 1,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 4,
+          "deadline": 16,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 2,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 9,
+          "deadline": 18,
+          "value": 10,
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "t": 7,
+      "actions": {
+        "A0": [
+          "charge",
+          0
+        ],
+        "A1": [
+          "pick",
+          2
+        ],
+        "A2": [
+          "wait",
+          null
+        ],
+        "B0": [
+          "move",
+          1
+        ],
+        "B1": [
+          "move",
+          8
+        ],
+        "B2": [
+          "wait",
+          null
+        ]
+      },
+      "events": [
+        "port 0: charged A0"
+      ],
+      "robots": [
+        {
+          "id": "A0",
+          "fleet": "A",
+          "node": 5,
+          "battery": 10,
+          "cargo": null
+        },
+        {
+          "id": "A1",
+          "fleet": "A",
+          "node": 8,
+          "battery": 15,
+          "cargo": 2
+        },
+        {
+          "id": "A2",
+          "fleet": "A",
+          "node": 8,
+          "battery": 10,
+          "cargo": null
+        },
+        {
+          "id": "B0",
+          "fleet": "B",
+          "node": 1,
+          "battery": 9,
+          "cargo": 1
+        },
+        {
+          "id": "B1",
+          "fleet": "B",
+          "node": 8,
+          "battery": 14,
+          "cargo": null
+        },
+        {
+          "id": "B2",
+          "fleet": "B",
+          "node": 11,
+          "battery": 15,
+          "cargo": null
+        }
+      ],
+      "reservations": [],
+      "tasks": [
+        {
+          "id": 0,
+          "fleet": "B",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 17,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 1,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 4,
+          "deadline": 16,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 2,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 9,
+          "deadline": 18,
+          "value": 10,
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "t": 8,
+      "actions": {
+        "A0": [
+          "wait",
+          null
+        ],
+        "A1": [
+          "move",
+          9
+        ],
+        "A2": [
+          "wait",
+          null
+        ],
+        "B0": [
+          "move",
+          0
+        ],
+        "B1": [
+          "pick",
+          0
+        ],
+        "B2": [
+          "wait",
+          null
+        ]
+      },
+      "events": [],
+      "robots": [
+        {
+          "id": "A0",
+          "fleet": "A",
+          "node": 5,
+          "battery": 10,
+          "cargo": null
+        },
+        {
+          "id": "A1",
+          "fleet": "A",
+          "node": 9,
+          "battery": 14,
+          "cargo": 2
+        },
+        {
+          "id": "A2",
+          "fleet": "A",
+          "node": 8,
+          "battery": 10,
+          "cargo": null
+        },
+        {
+          "id": "B0",
+          "fleet": "B",
+          "node": 0,
+          "battery": 8,
+          "cargo": 1
+        },
+        {
+          "id": "B1",
+          "fleet": "B",
+          "node": 8,
+          "battery": 13,
+          "cargo": 0
+        },
+        {
+          "id": "B2",
+          "fleet": "B",
+          "node": 11,
+          "battery": 15,
+          "cargo": null
+        }
+      ],
+      "reservations": [],
+      "tasks": [
+        {
+          "id": 0,
+          "fleet": "B",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 17,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 1,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 4,
+          "deadline": 16,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 2,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 9,
+          "deadline": 18,
+          "value": 10,
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "t": 9,
+      "actions": {
+        "A0": [
+          "move",
+          6
+        ],
+        "A1": [
+          "drop",
+          2
+        ],
+        "A2": [
+          "wait",
+          null
+        ],
+        "B0": [
+          "move",
+          4
+        ],
+        "B1": [
+          "move",
+          9
+        ],
+        "B2": [
+          "wait",
+          null
+        ]
+      },
+      "events": [
+        "A1: delivered task 2"
+      ],
+      "robots": [
+        {
+          "id": "A0",
+          "fleet": "A",
+          "node": 6,
+          "battery": 9,
+          "cargo": null
+        },
+        {
+          "id": "A1",
+          "fleet": "A",
+          "node": 9,
+          "battery": 13,
+          "cargo": null
+        },
+        {
+          "id": "A2",
+          "fleet": "A",
+          "node": 8,
+          "battery": 10,
+          "cargo": null
+        },
+        {
+          "id": "B0",
+          "fleet": "B",
+          "node": 4,
+          "battery": 7,
+          "cargo": 1
+        },
+        {
+          "id": "B1",
+          "fleet": "B",
+          "node": 9,
+          "battery": 12,
+          "cargo": 0
+        },
+        {
+          "id": "B2",
+          "fleet": "B",
+          "node": 11,
+          "battery": 15,
+          "cargo": null
+        }
+      ],
+      "reservations": [],
+      "tasks": [
+        {
+          "id": 0,
+          "fleet": "B",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 17,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 1,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 4,
+          "deadline": 16,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 2,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 9,
+          "deadline": 18,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 3,
+          "fleet": "A",
+          "pickup": 6,
+          "drop": 5,
+          "deadline": 22,
+          "value": 10,
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "t": 10,
+      "actions": {
+        "A0": [
+          "pick",
+          3
+        ],
+        "A1": [
+          "wait",
+          null
+        ],
+        "A2": [
+          "wait",
+          null
+        ],
+        "B0": [
+          "drop",
+          1
+        ],
+        "B1": [
+          "move",
+          10
+        ],
+        "B2": [
+          "wait",
+          null
+        ]
+      },
+      "events": [
+        "B0: delivered task 1"
+      ],
+      "robots": [
+        {
+          "id": "A0",
+          "fleet": "A",
+          "node": 6,
+          "battery": 8,
+          "cargo": 3
+        },
+        {
+          "id": "A1",
+          "fleet": "A",
+          "node": 9,
+          "battery": 13,
+          "cargo": null
+        },
+        {
+          "id": "A2",
+          "fleet": "A",
+          "node": 8,
+          "battery": 10,
+          "cargo": null
+        },
+        {
+          "id": "B0",
+          "fleet": "B",
+          "node": 4,
+          "battery": 6,
+          "cargo": null
+        },
+        {
+          "id": "B1",
+          "fleet": "B",
+          "node": 10,
+          "battery": 11,
+          "cargo": 0
+        },
+        {
+          "id": "B2",
+          "fleet": "B",
+          "node": 11,
+          "battery": 15,
+          "cargo": null
+        }
+      ],
+      "reservations": [],
+      "tasks": [
+        {
+          "id": 0,
+          "fleet": "B",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 17,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 1,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 4,
+          "deadline": 16,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 2,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 9,
+          "deadline": 18,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 3,
+          "fleet": "A",
+          "pickup": 6,
+          "drop": 5,
+          "deadline": 22,
+          "value": 10,
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "t": 11,
+      "actions": {
+        "A0": [
+          "move",
+          5
+        ],
+        "A1": [
+          "move",
+          8
+        ],
+        "A2": [
+          "wait",
+          null
+        ],
+        "B0": [
+          "wait",
+          null
+        ],
+        "B1": [
+          "move",
+          11
+        ],
+        "B2": [
+          "wait",
+          null
+        ]
+      },
+      "events": [],
+      "robots": [
+        {
+          "id": "A0",
+          "fleet": "A",
+          "node": 5,
+          "battery": 7,
+          "cargo": 3
+        },
+        {
+          "id": "A1",
+          "fleet": "A",
+          "node": 8,
+          "battery": 12,
+          "cargo": null
+        },
+        {
+          "id": "A2",
+          "fleet": "A",
+          "node": 8,
+          "battery": 10,
+          "cargo": null
+        },
+        {
+          "id": "B0",
+          "fleet": "B",
+          "node": 4,
+          "battery": 6,
+          "cargo": null
+        },
+        {
+          "id": "B1",
+          "fleet": "B",
+          "node": 11,
+          "battery": 10,
+          "cargo": 0
+        },
+        {
+          "id": "B2",
+          "fleet": "B",
+          "node": 11,
+          "battery": 15,
+          "cargo": null
+        }
+      ],
+      "reservations": [],
+      "tasks": [
+        {
+          "id": 0,
+          "fleet": "B",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 17,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 1,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 4,
+          "deadline": 16,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 2,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 9,
+          "deadline": 18,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 3,
+          "fleet": "A",
+          "pickup": 6,
+          "drop": 5,
+          "deadline": 22,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 4,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 0,
+          "deadline": 22,
+          "value": 10,
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "t": 12,
+      "actions": {
+        "A0": [
+          "drop",
+          3
+        ],
+        "A1": [
+          "pick",
+          4
+        ],
+        "A2": [
+          "wait",
+          null
+        ],
+        "B0": [
+          "wait",
+          null
+        ],
+        "B1": [
+          "move",
+          7
+        ],
+        "B2": [
+          "wait",
+          null
+        ]
+      },
+      "events": [
+        "A0: delivered task 3"
+      ],
+      "robots": [
+        {
+          "id": "A0",
+          "fleet": "A",
+          "node": 5,
+          "battery": 6,
+          "cargo": null
+        },
+        {
+          "id": "A1",
+          "fleet": "A",
+          "node": 8,
+          "battery": 11,
+          "cargo": 4
+        },
+        {
+          "id": "A2",
+          "fleet": "A",
+          "node": 8,
+          "battery": 10,
+          "cargo": null
+        },
+        {
+          "id": "B0",
+          "fleet": "B",
+          "node": 4,
+          "battery": 6,
+          "cargo": null
+        },
+        {
+          "id": "B1",
+          "fleet": "B",
+          "node": 7,
+          "battery": 9,
+          "cargo": 0
+        },
+        {
+          "id": "B2",
+          "fleet": "B",
+          "node": 11,
+          "battery": 15,
+          "cargo": null
+        }
+      ],
+      "reservations": [],
+      "tasks": [
+        {
+          "id": 0,
+          "fleet": "B",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 17,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 1,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 4,
+          "deadline": 16,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 2,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 9,
+          "deadline": 18,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 3,
+          "fleet": "A",
+          "pickup": 6,
+          "drop": 5,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 4,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 0,
+          "deadline": 22,
+          "value": 10,
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "t": 13,
+      "actions": {
+        "A0": [
+          "wait",
+          null
+        ],
+        "A1": [
+          "move",
+          4
+        ],
+        "A2": [
+          "wait",
+          null
+        ],
+        "B0": [
+          "move",
+          5
+        ],
+        "B1": [
+          "drop",
+          0
+        ],
+        "B2": [
+          "move",
+          7
+        ]
+      },
+      "events": [
+        "B1: delivered task 0"
+      ],
+      "robots": [
+        {
+          "id": "A0",
+          "fleet": "A",
+          "node": 5,
+          "battery": 6,
+          "cargo": null
+        },
+        {
+          "id": "A1",
+          "fleet": "A",
+          "node": 4,
+          "battery": 10,
+          "cargo": 4
+        },
+        {
+          "id": "A2",
+          "fleet": "A",
+          "node": 8,
+          "battery": 10,
+          "cargo": null
+        },
+        {
+          "id": "B0",
+          "fleet": "B",
+          "node": 5,
+          "battery": 5,
+          "cargo": null
+        },
+        {
+          "id": "B1",
+          "fleet": "B",
+          "node": 7,
+          "battery": 8,
+          "cargo": null
+        },
+        {
+          "id": "B2",
+          "fleet": "B",
+          "node": 7,
+          "battery": 14,
+          "cargo": null
+        }
+      ],
+      "reservations": [],
+      "tasks": [
+        {
+          "id": 0,
+          "fleet": "B",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 17,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 1,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 4,
+          "deadline": 16,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 2,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 9,
+          "deadline": 18,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 3,
+          "fleet": "A",
+          "pickup": 6,
+          "drop": 5,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 4,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 0,
+          "deadline": 22,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 5,
+          "fleet": "B",
+          "pickup": 7,
+          "drop": 5,
+          "deadline": 26,
+          "value": 10,
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "t": 14,
+      "actions": {
+        "A0": [
+          "wait",
+          null
+        ],
+        "A1": [
+          "move",
+          0
+        ],
+        "A2": [
+          "wait",
+          null
+        ],
+        "B0": [
+          "charge",
+          0
+        ],
+        "B1": [
+          "pick",
+          5
+        ],
+        "B2": [
+          "wait",
+          null
+        ]
+      },
+      "events": [
+        "port 0: charged B0"
+      ],
+      "robots": [
+        {
+          "id": "A0",
+          "fleet": "A",
+          "node": 5,
+          "battery": 6,
+          "cargo": null
+        },
+        {
+          "id": "A1",
+          "fleet": "A",
+          "node": 0,
+          "battery": 9,
+          "cargo": 4
+        },
+        {
+          "id": "A2",
+          "fleet": "A",
+          "node": 8,
+          "battery": 10,
+          "cargo": null
+        },
+        {
+          "id": "B0",
+          "fleet": "B",
+          "node": 5,
+          "battery": 10,
+          "cargo": null
+        },
+        {
+          "id": "B1",
+          "fleet": "B",
+          "node": 7,
+          "battery": 7,
+          "cargo": 5
+        },
+        {
+          "id": "B2",
+          "fleet": "B",
+          "node": 7,
+          "battery": 14,
+          "cargo": null
+        }
+      ],
+      "reservations": [],
+      "tasks": [
+        {
+          "id": 0,
+          "fleet": "B",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 17,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 1,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 4,
+          "deadline": 16,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 2,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 9,
+          "deadline": 18,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 3,
+          "fleet": "A",
+          "pickup": 6,
+          "drop": 5,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 4,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 0,
+          "deadline": 22,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 5,
+          "fleet": "B",
+          "pickup": 7,
+          "drop": 5,
+          "deadline": 26,
+          "value": 10,
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "t": 15,
+      "actions": {
+        "A0": [
+          "charge",
+          0
+        ],
+        "A1": [
+          "drop",
+          4
+        ],
+        "A2": [
+          "move",
+          9
+        ],
+        "B0": [
+          "wait",
+          null
+        ],
+        "B1": [
+          "move",
+          6
+        ],
+        "B2": [
+          "wait",
+          null
+        ]
+      },
+      "events": [
+        "port 0: charged A0",
+        "A1: delivered task 4"
+      ],
+      "robots": [
+        {
+          "id": "A0",
+          "fleet": "A",
+          "node": 5,
+          "battery": 11,
+          "cargo": null
+        },
+        {
+          "id": "A1",
+          "fleet": "A",
+          "node": 0,
+          "battery": 8,
+          "cargo": null
+        },
+        {
+          "id": "A2",
+          "fleet": "A",
+          "node": 9,
+          "battery": 9,
+          "cargo": null
+        },
+        {
+          "id": "B0",
+          "fleet": "B",
+          "node": 5,
+          "battery": 10,
+          "cargo": null
+        },
+        {
+          "id": "B1",
+          "fleet": "B",
+          "node": 6,
+          "battery": 6,
+          "cargo": 5
+        },
+        {
+          "id": "B2",
+          "fleet": "B",
+          "node": 7,
+          "battery": 14,
+          "cargo": null
+        }
+      ],
+      "reservations": [],
+      "tasks": [
+        {
+          "id": 0,
+          "fleet": "B",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 17,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 1,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 4,
+          "deadline": 16,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 2,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 9,
+          "deadline": 18,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 3,
+          "fleet": "A",
+          "pickup": 6,
+          "drop": 5,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 4,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 0,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 5,
+          "fleet": "B",
+          "pickup": 7,
+          "drop": 5,
+          "deadline": 26,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 6,
+          "fleet": "A",
+          "pickup": 9,
+          "drop": 3,
+          "deadline": 28,
+          "value": 10,
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "t": 16,
+      "actions": {
+        "A0": [
+          "move",
+          4
+        ],
+        "A1": [
+          "move",
+          1
+        ],
+        "A2": [
+          "pick",
+          6
+        ],
+        "B0": [
+          "pick",
+          8
+        ],
+        "B1": [
+          "move",
+          5
+        ],
+        "B2": [
+          "wait",
+          null
+        ]
+      },
+      "events": [],
+      "robots": [
+        {
+          "id": "A0",
+          "fleet": "A",
+          "node": 4,
+          "battery": 10,
+          "cargo": null
+        },
+        {
+          "id": "A1",
+          "fleet": "A",
+          "node": 1,
+          "battery": 7,
+          "cargo": null
+        },
+        {
+          "id": "A2",
+          "fleet": "A",
+          "node": 9,
+          "battery": 8,
+          "cargo": 6
+        },
+        {
+          "id": "B0",
+          "fleet": "B",
+          "node": 5,
+          "battery": 9,
+          "cargo": 8
+        },
+        {
+          "id": "B1",
+          "fleet": "B",
+          "node": 5,
+          "battery": 5,
+          "cargo": 5
+        },
+        {
+          "id": "B2",
+          "fleet": "B",
+          "node": 7,
+          "battery": 14,
+          "cargo": null
+        }
+      ],
+      "reservations": [
+        {
+          "time": 18,
+          "port": 0,
+          "robot": "A1"
+        }
+      ],
+      "tasks": [
+        {
+          "id": 0,
+          "fleet": "B",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 17,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 1,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 4,
+          "deadline": 16,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 2,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 9,
+          "deadline": 18,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 3,
+          "fleet": "A",
+          "pickup": 6,
+          "drop": 5,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 4,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 0,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 5,
+          "fleet": "B",
+          "pickup": 7,
+          "drop": 5,
+          "deadline": 26,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 6,
+          "fleet": "A",
+          "pickup": 9,
+          "drop": 3,
+          "deadline": 28,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 7,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 27,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 8,
+          "fleet": "B",
+          "pickup": 5,
+          "drop": 8,
+          "deadline": 33,
+          "value": 10,
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "t": 17,
+      "actions": {
+        "A0": [
+          "move",
+          8
+        ],
+        "A1": [
+          "move",
+          5
+        ],
+        "A2": [
+          "move",
+          10
+        ],
+        "B0": [
+          "move",
+          4
+        ],
+        "B1": [
+          "charge",
+          0
+        ],
+        "B2": [
+          "wait",
+          null
+        ]
+      },
+      "events": [
+        "port 0: charged B1"
+      ],
+      "robots": [
+        {
+          "id": "A0",
+          "fleet": "A",
+          "node": 8,
+          "battery": 9,
+          "cargo": null
+        },
+        {
+          "id": "A1",
+          "fleet": "A",
+          "node": 5,
+          "battery": 6,
+          "cargo": null
+        },
+        {
+          "id": "A2",
+          "fleet": "A",
+          "node": 10,
+          "battery": 7,
+          "cargo": 6
+        },
+        {
+          "id": "B0",
+          "fleet": "B",
+          "node": 4,
+          "battery": 8,
+          "cargo": 8
+        },
+        {
+          "id": "B1",
+          "fleet": "B",
+          "node": 5,
+          "battery": 10,
+          "cargo": 5
+        },
+        {
+          "id": "B2",
+          "fleet": "B",
+          "node": 7,
+          "battery": 14,
+          "cargo": null
+        }
+      ],
+      "reservations": [
+        {
+          "time": 18,
+          "port": 0,
+          "robot": "A1"
+        }
+      ],
+      "tasks": [
+        {
+          "id": 0,
+          "fleet": "B",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 17,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 1,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 4,
+          "deadline": 16,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 2,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 9,
+          "deadline": 18,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 3,
+          "fleet": "A",
+          "pickup": 6,
+          "drop": 5,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 4,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 0,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 5,
+          "fleet": "B",
+          "pickup": 7,
+          "drop": 5,
+          "deadline": 26,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 6,
+          "fleet": "A",
+          "pickup": 9,
+          "drop": 3,
+          "deadline": 28,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 7,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 27,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 8,
+          "fleet": "B",
+          "pickup": 5,
+          "drop": 8,
+          "deadline": 33,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 9,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 4,
+          "deadline": 28,
+          "value": 10,
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "t": 18,
+      "actions": {
+        "A0": [
+          "pick",
+          7
+        ],
+        "A1": [
+          "charge",
+          0
+        ],
+        "A2": [
+          "move",
+          11
+        ],
+        "B0": [
+          "move",
+          8
+        ],
+        "B1": [
+          "drop",
+          5
+        ],
+        "B2": [
+          "wait",
+          null
+        ]
+      },
+      "events": [
+        "port 0: charged A1",
+        "B1: delivered task 5"
+      ],
+      "robots": [
+        {
+          "id": "A0",
+          "fleet": "A",
+          "node": 8,
+          "battery": 8,
+          "cargo": 7
+        },
+        {
+          "id": "A1",
+          "fleet": "A",
+          "node": 5,
+          "battery": 11,
+          "cargo": null
+        },
+        {
+          "id": "A2",
+          "fleet": "A",
+          "node": 11,
+          "battery": 6,
+          "cargo": 6
+        },
+        {
+          "id": "B0",
+          "fleet": "B",
+          "node": 8,
+          "battery": 7,
+          "cargo": 8
+        },
+        {
+          "id": "B1",
+          "fleet": "B",
+          "node": 5,
+          "battery": 9,
+          "cargo": null
+        },
+        {
+          "id": "B2",
+          "fleet": "B",
+          "node": 7,
+          "battery": 14,
+          "cargo": null
+        }
+      ],
+      "reservations": [],
+      "tasks": [
+        {
+          "id": 0,
+          "fleet": "B",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 17,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 1,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 4,
+          "deadline": 16,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 2,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 9,
+          "deadline": 18,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 3,
+          "fleet": "A",
+          "pickup": 6,
+          "drop": 5,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 4,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 0,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 5,
+          "fleet": "B",
+          "pickup": 7,
+          "drop": 5,
+          "deadline": 26,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 6,
+          "fleet": "A",
+          "pickup": 9,
+          "drop": 3,
+          "deadline": 28,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 7,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 27,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 8,
+          "fleet": "B",
+          "pickup": 5,
+          "drop": 8,
+          "deadline": 33,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 9,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 4,
+          "deadline": 28,
+          "value": 10,
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "t": 19,
+      "actions": {
+        "A0": [
+          "move",
+          9
+        ],
+        "A1": [
+          "move",
+          4
+        ],
+        "A2": [
+          "move",
+          7
+        ],
+        "B0": [
+          "drop",
+          8
+        ],
+        "B1": [
+          "wait",
+          null
+        ],
+        "B2": [
+          "wait",
+          null
+        ]
+      },
+      "events": [
+        "B0: delivered task 8"
+      ],
+      "robots": [
+        {
+          "id": "A0",
+          "fleet": "A",
+          "node": 9,
+          "battery": 7,
+          "cargo": 7
+        },
+        {
+          "id": "A1",
+          "fleet": "A",
+          "node": 4,
+          "battery": 10,
+          "cargo": null
+        },
+        {
+          "id": "A2",
+          "fleet": "A",
+          "node": 7,
+          "battery": 5,
+          "cargo": 6
+        },
+        {
+          "id": "B0",
+          "fleet": "B",
+          "node": 8,
+          "battery": 6,
+          "cargo": null
+        },
+        {
+          "id": "B1",
+          "fleet": "B",
+          "node": 5,
+          "battery": 9,
+          "cargo": null
+        },
+        {
+          "id": "B2",
+          "fleet": "B",
+          "node": 7,
+          "battery": 14,
+          "cargo": null
+        }
+      ],
+      "reservations": [],
+      "tasks": [
+        {
+          "id": 0,
+          "fleet": "B",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 17,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 1,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 4,
+          "deadline": 16,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 2,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 9,
+          "deadline": 18,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 3,
+          "fleet": "A",
+          "pickup": 6,
+          "drop": 5,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 4,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 0,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 5,
+          "fleet": "B",
+          "pickup": 7,
+          "drop": 5,
+          "deadline": 26,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 6,
+          "fleet": "A",
+          "pickup": 9,
+          "drop": 3,
+          "deadline": 28,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 7,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 27,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 8,
+          "fleet": "B",
+          "pickup": 5,
+          "drop": 8,
+          "deadline": 33,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 9,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 4,
+          "deadline": 28,
+          "value": 10,
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "t": 20,
+      "actions": {
+        "A0": [
+          "move",
+          10
+        ],
+        "A1": [
+          "move",
+          8
+        ],
+        "A2": [
+          "move",
+          6
+        ],
+        "B0": [
+          "wait",
+          null
+        ],
+        "B1": [
+          "wait",
+          null
+        ],
+        "B2": [
+          "wait",
+          null
+        ]
+      },
+      "events": [],
+      "robots": [
+        {
+          "id": "A0",
+          "fleet": "A",
+          "node": 10,
+          "battery": 6,
+          "cargo": 7
+        },
+        {
+          "id": "A1",
+          "fleet": "A",
+          "node": 8,
+          "battery": 9,
+          "cargo": null
+        },
+        {
+          "id": "A2",
+          "fleet": "A",
+          "node": 6,
+          "battery": 4,
+          "cargo": 6
+        },
+        {
+          "id": "B0",
+          "fleet": "B",
+          "node": 8,
+          "battery": 6,
+          "cargo": null
+        },
+        {
+          "id": "B1",
+          "fleet": "B",
+          "node": 5,
+          "battery": 9,
+          "cargo": null
+        },
+        {
+          "id": "B2",
+          "fleet": "B",
+          "node": 7,
+          "battery": 14,
+          "cargo": null
+        }
+      ],
+      "reservations": [
+        {
+          "time": 21,
+          "port": 1,
+          "robot": "A2"
+        }
+      ],
+      "tasks": [
+        {
+          "id": 0,
+          "fleet": "B",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 17,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 1,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 4,
+          "deadline": 16,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 2,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 9,
+          "deadline": 18,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 3,
+          "fleet": "A",
+          "pickup": 6,
+          "drop": 5,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 4,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 0,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 5,
+          "fleet": "B",
+          "pickup": 7,
+          "drop": 5,
+          "deadline": 26,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 6,
+          "fleet": "A",
+          "pickup": 9,
+          "drop": 3,
+          "deadline": 28,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 7,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 27,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 8,
+          "fleet": "B",
+          "pickup": 5,
+          "drop": 8,
+          "deadline": 33,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 9,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 4,
+          "deadline": 28,
+          "value": 10,
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "t": 21,
+      "actions": {
+        "A0": [
+          "move",
+          11
+        ],
+        "A1": [
+          "pick",
+          9
+        ],
+        "A2": [
+          "charge",
+          1
+        ],
+        "B0": [
+          "wait",
+          null
+        ],
+        "B1": [
+          "wait",
+          null
+        ],
+        "B2": [
+          "wait",
+          null
+        ]
+      },
+      "events": [
+        "port 1: charged A2"
+      ],
+      "robots": [
+        {
+          "id": "A0",
+          "fleet": "A",
+          "node": 11,
+          "battery": 5,
+          "cargo": 7
+        },
+        {
+          "id": "A1",
+          "fleet": "A",
+          "node": 8,
+          "battery": 8,
+          "cargo": 9
+        },
+        {
+          "id": "A2",
+          "fleet": "A",
+          "node": 6,
+          "battery": 9,
+          "cargo": 6
+        },
+        {
+          "id": "B0",
+          "fleet": "B",
+          "node": 8,
+          "battery": 6,
+          "cargo": null
+        },
+        {
+          "id": "B1",
+          "fleet": "B",
+          "node": 5,
+          "battery": 9,
+          "cargo": null
+        },
+        {
+          "id": "B2",
+          "fleet": "B",
+          "node": 7,
+          "battery": 14,
+          "cargo": null
+        }
+      ],
+      "reservations": [],
+      "tasks": [
+        {
+          "id": 0,
+          "fleet": "B",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 17,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 1,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 4,
+          "deadline": 16,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 2,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 9,
+          "deadline": 18,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 3,
+          "fleet": "A",
+          "pickup": 6,
+          "drop": 5,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 4,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 0,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 5,
+          "fleet": "B",
+          "pickup": 7,
+          "drop": 5,
+          "deadline": 26,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 6,
+          "fleet": "A",
+          "pickup": 9,
+          "drop": 3,
+          "deadline": 28,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 7,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 27,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 8,
+          "fleet": "B",
+          "pickup": 5,
+          "drop": 8,
+          "deadline": 33,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 9,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 4,
+          "deadline": 28,
+          "value": 10,
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "t": 22,
+      "actions": {
+        "A0": [
+          "move",
+          10
+        ],
+        "A1": [
+          "move",
+          4
+        ],
+        "A2": [
+          "move",
+          7
+        ],
+        "B0": [
+          "move",
+          9
+        ],
+        "B1": [
+          "move",
+          6
+        ],
+        "B2": [
+          "wait",
+          null
+        ]
+      },
+      "events": [],
+      "robots": [
+        {
+          "id": "A0",
+          "fleet": "A",
+          "node": 10,
+          "battery": 4,
+          "cargo": 7
+        },
+        {
+          "id": "A1",
+          "fleet": "A",
+          "node": 4,
+          "battery": 7,
+          "cargo": 9
+        },
+        {
+          "id": "A2",
+          "fleet": "A",
+          "node": 7,
+          "battery": 8,
+          "cargo": 6
+        },
+        {
+          "id": "B0",
+          "fleet": "B",
+          "node": 9,
+          "battery": 5,
+          "cargo": null
+        },
+        {
+          "id": "B1",
+          "fleet": "B",
+          "node": 6,
+          "battery": 8,
+          "cargo": null
+        },
+        {
+          "id": "B2",
+          "fleet": "B",
+          "node": 7,
+          "battery": 14,
+          "cargo": null
+        }
+      ],
+      "reservations": [
+        {
+          "time": 24,
+          "port": 1,
+          "robot": "A0"
+        }
+      ],
+      "tasks": [
+        {
+          "id": 0,
+          "fleet": "B",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 17,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 1,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 4,
+          "deadline": 16,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 2,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 9,
+          "deadline": 18,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 3,
+          "fleet": "A",
+          "pickup": 6,
+          "drop": 5,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 4,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 0,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 5,
+          "fleet": "B",
+          "pickup": 7,
+          "drop": 5,
+          "deadline": 26,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 6,
+          "fleet": "A",
+          "pickup": 9,
+          "drop": 3,
+          "deadline": 28,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 7,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 27,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 8,
+          "fleet": "B",
+          "pickup": 5,
+          "drop": 8,
+          "deadline": 33,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 9,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 4,
+          "deadline": 28,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 10,
+          "fleet": "B",
+          "pickup": 3,
+          "drop": 2,
+          "deadline": 32,
+          "value": 10,
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "t": 23,
+      "actions": {
+        "A0": [
+          "move",
+          6
+        ],
+        "A1": [
+          "drop",
+          9
+        ],
+        "A2": [
+          "move",
+          3
+        ],
+        "B0": [
+          "move",
+          5
+        ],
+        "B1": [
+          "move",
+          7
+        ],
+        "B2": [
+          "wait",
+          null
+        ]
+      },
+      "events": [
+        "A1: delivered task 9"
+      ],
+      "robots": [
+        {
+          "id": "A0",
+          "fleet": "A",
+          "node": 6,
+          "battery": 3,
+          "cargo": 7
+        },
+        {
+          "id": "A1",
+          "fleet": "A",
+          "node": 4,
+          "battery": 6,
+          "cargo": null
+        },
+        {
+          "id": "A2",
+          "fleet": "A",
+          "node": 3,
+          "battery": 7,
+          "cargo": 6
+        },
+        {
+          "id": "B0",
+          "fleet": "B",
+          "node": 5,
+          "battery": 4,
+          "cargo": null
+        },
+        {
+          "id": "B1",
+          "fleet": "B",
+          "node": 7,
+          "battery": 7,
+          "cargo": null
+        },
+        {
+          "id": "B2",
+          "fleet": "B",
+          "node": 7,
+          "battery": 14,
+          "cargo": null
+        }
+      ],
+      "reservations": [
+        {
+          "time": 24,
+          "port": 1,
+          "robot": "A0"
+        }
+      ],
+      "tasks": [
+        {
+          "id": 0,
+          "fleet": "B",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 17,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 1,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 4,
+          "deadline": 16,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 2,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 9,
+          "deadline": 18,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 3,
+          "fleet": "A",
+          "pickup": 6,
+          "drop": 5,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 4,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 0,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 5,
+          "fleet": "B",
+          "pickup": 7,
+          "drop": 5,
+          "deadline": 26,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 6,
+          "fleet": "A",
+          "pickup": 9,
+          "drop": 3,
+          "deadline": 28,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 7,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 27,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 8,
+          "fleet": "B",
+          "pickup": 5,
+          "drop": 8,
+          "deadline": 33,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 9,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 4,
+          "deadline": 28,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 10,
+          "fleet": "B",
+          "pickup": 3,
+          "drop": 2,
+          "deadline": 32,
+          "value": 10,
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "t": 24,
+      "actions": {
+        "A0": [
+          "charge",
+          1
+        ],
+        "A1": [
+          "wait",
+          null
+        ],
+        "A2": [
+          "drop",
+          6
+        ],
+        "B0": [
+          "charge",
+          0
+        ],
+        "B1": [
+          "move",
+          3
+        ],
+        "B2": [
+          "move",
+          6
+        ]
+      },
+      "events": [
+        "port 0: charged B0",
+        "port 1: charged A0",
+        "A2: delivered task 6"
+      ],
+      "robots": [
+        {
+          "id": "A0",
+          "fleet": "A",
+          "node": 6,
+          "battery": 8,
+          "cargo": 7
+        },
+        {
+          "id": "A1",
+          "fleet": "A",
+          "node": 4,
+          "battery": 6,
+          "cargo": null
+        },
+        {
+          "id": "A2",
+          "fleet": "A",
+          "node": 3,
+          "battery": 6,
+          "cargo": null
+        },
+        {
+          "id": "B0",
+          "fleet": "B",
+          "node": 5,
+          "battery": 9,
+          "cargo": null
+        },
+        {
+          "id": "B1",
+          "fleet": "B",
+          "node": 3,
+          "battery": 6,
+          "cargo": null
+        },
+        {
+          "id": "B2",
+          "fleet": "B",
+          "node": 6,
+          "battery": 13,
+          "cargo": null
+        }
+      ],
+      "reservations": [],
+      "tasks": [
+        {
+          "id": 0,
+          "fleet": "B",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 17,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 1,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 4,
+          "deadline": 16,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 2,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 9,
+          "deadline": 18,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 3,
+          "fleet": "A",
+          "pickup": 6,
+          "drop": 5,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 4,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 0,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 5,
+          "fleet": "B",
+          "pickup": 7,
+          "drop": 5,
+          "deadline": 26,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 6,
+          "fleet": "A",
+          "pickup": 9,
+          "drop": 3,
+          "deadline": 28,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 7,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 27,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 8,
+          "fleet": "B",
+          "pickup": 5,
+          "drop": 8,
+          "deadline": 33,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 9,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 4,
+          "deadline": 28,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 10,
+          "fleet": "B",
+          "pickup": 3,
+          "drop": 2,
+          "deadline": 32,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 11,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 11,
+          "deadline": 34,
+          "value": 10,
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "t": 25,
+      "actions": {
+        "A0": [
+          "move",
+          7
+        ],
+        "A1": [
+          "wait",
+          null
+        ],
+        "A2": [
+          "wait",
+          null
+        ],
+        "B0": [
+          "move",
+          6
+        ],
+        "B1": [
+          "move",
+          2
+        ],
+        "B2": [
+          "move",
+          2
+        ]
+      },
+      "events": [],
+      "robots": [
+        {
+          "id": "A0",
+          "fleet": "A",
+          "node": 7,
+          "battery": 7,
+          "cargo": 7
+        },
+        {
+          "id": "A1",
+          "fleet": "A",
+          "node": 4,
+          "battery": 6,
+          "cargo": null
+        },
+        {
+          "id": "A2",
+          "fleet": "A",
+          "node": 3,
+          "battery": 6,
+          "cargo": null
+        },
+        {
+          "id": "B0",
+          "fleet": "B",
+          "node": 6,
+          "battery": 8,
+          "cargo": null
+        },
+        {
+          "id": "B1",
+          "fleet": "B",
+          "node": 2,
+          "battery": 5,
+          "cargo": null
+        },
+        {
+          "id": "B2",
+          "fleet": "B",
+          "node": 2,
+          "battery": 12,
+          "cargo": null
+        }
+      ],
+      "reservations": [],
+      "tasks": [
+        {
+          "id": 0,
+          "fleet": "B",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 17,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 1,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 4,
+          "deadline": 16,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 2,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 9,
+          "deadline": 18,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 3,
+          "fleet": "A",
+          "pickup": 6,
+          "drop": 5,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 4,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 0,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 5,
+          "fleet": "B",
+          "pickup": 7,
+          "drop": 5,
+          "deadline": 26,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 6,
+          "fleet": "A",
+          "pickup": 9,
+          "drop": 3,
+          "deadline": 28,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 7,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 27,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 8,
+          "fleet": "B",
+          "pickup": 5,
+          "drop": 8,
+          "deadline": 33,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 9,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 4,
+          "deadline": 28,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 10,
+          "fleet": "B",
+          "pickup": 3,
+          "drop": 2,
+          "deadline": 32,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 11,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 11,
+          "deadline": 34,
+          "value": 10,
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "t": 26,
+      "actions": {
+        "A0": [
+          "drop",
+          7
+        ],
+        "A1": [
+          "wait",
+          null
+        ],
+        "A2": [
+          "wait",
+          null
+        ],
+        "B0": [
+          "move",
+          7
+        ],
+        "B1": [
+          "move",
+          6
+        ],
+        "B2": [
+          "pick",
+          11
+        ]
+      },
+      "events": [
+        "A0: delivered task 7"
+      ],
+      "robots": [
+        {
+          "id": "A0",
+          "fleet": "A",
+          "node": 7,
+          "battery": 6,
+          "cargo": null
+        },
+        {
+          "id": "A1",
+          "fleet": "A",
+          "node": 4,
+          "battery": 6,
+          "cargo": null
+        },
+        {
+          "id": "A2",
+          "fleet": "A",
+          "node": 3,
+          "battery": 6,
+          "cargo": null
+        },
+        {
+          "id": "B0",
+          "fleet": "B",
+          "node": 7,
+          "battery": 7,
+          "cargo": null
+        },
+        {
+          "id": "B1",
+          "fleet": "B",
+          "node": 6,
+          "battery": 4,
+          "cargo": null
+        },
+        {
+          "id": "B2",
+          "fleet": "B",
+          "node": 2,
+          "battery": 11,
+          "cargo": 11
+        }
+      ],
+      "reservations": [],
+      "tasks": [
+        {
+          "id": 0,
+          "fleet": "B",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 17,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 1,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 4,
+          "deadline": 16,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 2,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 9,
+          "deadline": 18,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 3,
+          "fleet": "A",
+          "pickup": 6,
+          "drop": 5,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 4,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 0,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 5,
+          "fleet": "B",
+          "pickup": 7,
+          "drop": 5,
+          "deadline": 26,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 6,
+          "fleet": "A",
+          "pickup": 9,
+          "drop": 3,
+          "deadline": 28,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 7,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 27,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 8,
+          "fleet": "B",
+          "pickup": 5,
+          "drop": 8,
+          "deadline": 33,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 9,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 4,
+          "deadline": 28,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 10,
+          "fleet": "B",
+          "pickup": 3,
+          "drop": 2,
+          "deadline": 32,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 11,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 11,
+          "deadline": 34,
+          "value": 10,
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "t": 27,
+      "actions": {
+        "A0": [
+          "wait",
+          null
+        ],
+        "A1": [
+          "wait",
+          null
+        ],
+        "A2": [
+          "wait",
+          null
+        ],
+        "B0": [
+          "move",
+          3
+        ],
+        "B1": [
+          "charge",
+          1
+        ],
+        "B2": [
+          "move",
+          3
+        ]
+      },
+      "events": [
+        "port 1: charged B1"
+      ],
+      "robots": [
+        {
+          "id": "A0",
+          "fleet": "A",
+          "node": 7,
+          "battery": 6,
+          "cargo": null
+        },
+        {
+          "id": "A1",
+          "fleet": "A",
+          "node": 4,
+          "battery": 6,
+          "cargo": null
+        },
+        {
+          "id": "A2",
+          "fleet": "A",
+          "node": 3,
+          "battery": 6,
+          "cargo": null
+        },
+        {
+          "id": "B0",
+          "fleet": "B",
+          "node": 3,
+          "battery": 6,
+          "cargo": null
+        },
+        {
+          "id": "B1",
+          "fleet": "B",
+          "node": 6,
+          "battery": 9,
+          "cargo": null
+        },
+        {
+          "id": "B2",
+          "fleet": "B",
+          "node": 3,
+          "battery": 10,
+          "cargo": 11
+        }
+      ],
+      "reservations": [],
+      "tasks": [
+        {
+          "id": 0,
+          "fleet": "B",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 17,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 1,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 4,
+          "deadline": 16,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 2,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 9,
+          "deadline": 18,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 3,
+          "fleet": "A",
+          "pickup": 6,
+          "drop": 5,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 4,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 0,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 5,
+          "fleet": "B",
+          "pickup": 7,
+          "drop": 5,
+          "deadline": 26,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 6,
+          "fleet": "A",
+          "pickup": 9,
+          "drop": 3,
+          "deadline": 28,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 7,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 27,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 8,
+          "fleet": "B",
+          "pickup": 5,
+          "drop": 8,
+          "deadline": 33,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 9,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 4,
+          "deadline": 28,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 10,
+          "fleet": "B",
+          "pickup": 3,
+          "drop": 2,
+          "deadline": 32,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 11,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 11,
+          "deadline": 34,
+          "value": 10,
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "t": 28,
+      "actions": {
+        "A0": [
+          "move",
+          6
+        ],
+        "A1": [
+          "move",
+          5
+        ],
+        "A2": [
+          "pick",
+          12
+        ],
+        "B0": [
+          "pick",
+          10
+        ],
+        "B1": [
+          "wait",
+          null
+        ],
+        "B2": [
+          "move",
+          7
+        ]
+      },
+      "events": [],
+      "robots": [
+        {
+          "id": "A0",
+          "fleet": "A",
+          "node": 6,
+          "battery": 5,
+          "cargo": null
+        },
+        {
+          "id": "A1",
+          "fleet": "A",
+          "node": 5,
+          "battery": 5,
+          "cargo": null
+        },
+        {
+          "id": "A2",
+          "fleet": "A",
+          "node": 3,
+          "battery": 5,
+          "cargo": 12
+        },
+        {
+          "id": "B0",
+          "fleet": "B",
+          "node": 3,
+          "battery": 5,
+          "cargo": 10
+        },
+        {
+          "id": "B1",
+          "fleet": "B",
+          "node": 6,
+          "battery": 9,
+          "cargo": null
+        },
+        {
+          "id": "B2",
+          "fleet": "B",
+          "node": 7,
+          "battery": 9,
+          "cargo": 11
+        }
+      ],
+      "reservations": [
+        {
+          "time": 29,
+          "port": 0,
+          "robot": "A1"
+        },
+        {
+          "time": 29,
+          "port": 1,
+          "robot": "A0"
+        }
+      ],
+      "tasks": [
+        {
+          "id": 0,
+          "fleet": "B",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 17,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 1,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 4,
+          "deadline": 16,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 2,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 9,
+          "deadline": 18,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 3,
+          "fleet": "A",
+          "pickup": 6,
+          "drop": 5,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 4,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 0,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 5,
+          "fleet": "B",
+          "pickup": 7,
+          "drop": 5,
+          "deadline": 26,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 6,
+          "fleet": "A",
+          "pickup": 9,
+          "drop": 3,
+          "deadline": 28,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 7,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 27,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 8,
+          "fleet": "B",
+          "pickup": 5,
+          "drop": 8,
+          "deadline": 33,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 9,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 4,
+          "deadline": 28,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 10,
+          "fleet": "B",
+          "pickup": 3,
+          "drop": 2,
+          "deadline": 32,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 11,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 11,
+          "deadline": 34,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 12,
+          "fleet": "A",
+          "pickup": 3,
+          "drop": 11,
+          "deadline": 44,
+          "value": 10,
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "t": 29,
+      "actions": {
+        "A0": [
+          "charge",
+          1
+        ],
+        "A1": [
+          "charge",
+          0
+        ],
+        "A2": [
+          "move",
+          2
+        ],
+        "B0": [
+          "move",
+          2
+        ],
+        "B1": [
+          "wait",
+          null
+        ],
+        "B2": [
+          "move",
+          11
+        ]
+      },
+      "events": [
+        "port 0: charged A1",
+        "port 1: charged A0"
+      ],
+      "robots": [
+        {
+          "id": "A0",
+          "fleet": "A",
+          "node": 6,
+          "battery": 10,
+          "cargo": null
+        },
+        {
+          "id": "A1",
+          "fleet": "A",
+          "node": 5,
+          "battery": 10,
+          "cargo": null
+        },
+        {
+          "id": "A2",
+          "fleet": "A",
+          "node": 2,
+          "battery": 4,
+          "cargo": 12
+        },
+        {
+          "id": "B0",
+          "fleet": "B",
+          "node": 2,
+          "battery": 4,
+          "cargo": 10
+        },
+        {
+          "id": "B1",
+          "fleet": "B",
+          "node": 6,
+          "battery": 9,
+          "cargo": null
+        },
+        {
+          "id": "B2",
+          "fleet": "B",
+          "node": 11,
+          "battery": 8,
+          "cargo": 11
+        }
+      ],
+      "reservations": [
+        {
+          "time": 31,
+          "port": 1,
+          "robot": "A2"
+        }
+      ],
+      "tasks": [
+        {
+          "id": 0,
+          "fleet": "B",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 17,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 1,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 4,
+          "deadline": 16,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 2,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 9,
+          "deadline": 18,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 3,
+          "fleet": "A",
+          "pickup": 6,
+          "drop": 5,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 4,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 0,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 5,
+          "fleet": "B",
+          "pickup": 7,
+          "drop": 5,
+          "deadline": 26,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 6,
+          "fleet": "A",
+          "pickup": 9,
+          "drop": 3,
+          "deadline": 28,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 7,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 27,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 8,
+          "fleet": "B",
+          "pickup": 5,
+          "drop": 8,
+          "deadline": 33,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 9,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 4,
+          "deadline": 28,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 10,
+          "fleet": "B",
+          "pickup": 3,
+          "drop": 2,
+          "deadline": 32,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 11,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 11,
+          "deadline": 34,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 12,
+          "fleet": "A",
+          "pickup": 3,
+          "drop": 11,
+          "deadline": 44,
+          "value": 10,
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "t": 30,
+      "actions": {
+        "A0": [
+          "wait",
+          null
+        ],
+        "A1": [
+          "wait",
+          null
+        ],
+        "A2": [
+          "move",
+          6
+        ],
+        "B0": [
+          "move",
+          6
+        ],
+        "B1": [
+          "wait",
+          null
+        ],
+        "B2": [
+          "drop",
+          11
+        ]
+      },
+      "events": [
+        "B2: delivered task 11"
+      ],
+      "robots": [
+        {
+          "id": "A0",
+          "fleet": "A",
+          "node": 6,
+          "battery": 10,
+          "cargo": null
+        },
+        {
+          "id": "A1",
+          "fleet": "A",
+          "node": 5,
+          "battery": 10,
+          "cargo": null
+        },
+        {
+          "id": "A2",
+          "fleet": "A",
+          "node": 6,
+          "battery": 3,
+          "cargo": 12
+        },
+        {
+          "id": "B0",
+          "fleet": "B",
+          "node": 6,
+          "battery": 3,
+          "cargo": 10
+        },
+        {
+          "id": "B1",
+          "fleet": "B",
+          "node": 6,
+          "battery": 9,
+          "cargo": null
+        },
+        {
+          "id": "B2",
+          "fleet": "B",
+          "node": 11,
+          "battery": 7,
+          "cargo": null
+        }
+      ],
+      "reservations": [
+        {
+          "time": 31,
+          "port": 1,
+          "robot": "A2"
+        }
+      ],
+      "tasks": [
+        {
+          "id": 0,
+          "fleet": "B",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 17,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 1,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 4,
+          "deadline": 16,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 2,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 9,
+          "deadline": 18,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 3,
+          "fleet": "A",
+          "pickup": 6,
+          "drop": 5,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 4,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 0,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 5,
+          "fleet": "B",
+          "pickup": 7,
+          "drop": 5,
+          "deadline": 26,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 6,
+          "fleet": "A",
+          "pickup": 9,
+          "drop": 3,
+          "deadline": 28,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 7,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 27,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 8,
+          "fleet": "B",
+          "pickup": 5,
+          "drop": 8,
+          "deadline": 33,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 9,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 4,
+          "deadline": 28,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 10,
+          "fleet": "B",
+          "pickup": 3,
+          "drop": 2,
+          "deadline": 32,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 11,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 11,
+          "deadline": 34,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 12,
+          "fleet": "A",
+          "pickup": 3,
+          "drop": 11,
+          "deadline": 44,
+          "value": 10,
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "t": 31,
+      "actions": {
+        "A0": [
+          "wait",
+          null
+        ],
+        "A1": [
+          "wait",
+          null
+        ],
+        "A2": [
+          "charge",
+          1
+        ],
+        "B0": [
+          "charge",
+          1
+        ],
+        "B1": [
+          "move",
+          5
+        ],
+        "B2": [
+          "wait",
+          null
+        ]
+      },
+      "events": [
+        "port 1: charged A2"
+      ],
+      "robots": [
+        {
+          "id": "A0",
+          "fleet": "A",
+          "node": 6,
+          "battery": 10,
+          "cargo": null
+        },
+        {
+          "id": "A1",
+          "fleet": "A",
+          "node": 5,
+          "battery": 10,
+          "cargo": null
+        },
+        {
+          "id": "A2",
+          "fleet": "A",
+          "node": 6,
+          "battery": 8,
+          "cargo": 12
+        },
+        {
+          "id": "B0",
+          "fleet": "B",
+          "node": 6,
+          "battery": 3,
+          "cargo": 10
+        },
+        {
+          "id": "B1",
+          "fleet": "B",
+          "node": 5,
+          "battery": 8,
+          "cargo": null
+        },
+        {
+          "id": "B2",
+          "fleet": "B",
+          "node": 11,
+          "battery": 7,
+          "cargo": null
+        }
+      ],
+      "reservations": [],
+      "tasks": [
+        {
+          "id": 0,
+          "fleet": "B",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 17,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 1,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 4,
+          "deadline": 16,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 2,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 9,
+          "deadline": 18,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 3,
+          "fleet": "A",
+          "pickup": 6,
+          "drop": 5,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 4,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 0,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 5,
+          "fleet": "B",
+          "pickup": 7,
+          "drop": 5,
+          "deadline": 26,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 6,
+          "fleet": "A",
+          "pickup": 9,
+          "drop": 3,
+          "deadline": 28,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 7,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 27,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 8,
+          "fleet": "B",
+          "pickup": 5,
+          "drop": 8,
+          "deadline": 33,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 9,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 4,
+          "deadline": 28,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 10,
+          "fleet": "B",
+          "pickup": 3,
+          "drop": 2,
+          "deadline": 32,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 11,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 11,
+          "deadline": 34,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 12,
+          "fleet": "A",
+          "pickup": 3,
+          "drop": 11,
+          "deadline": 44,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 13,
+          "fleet": "B",
+          "pickup": 9,
+          "drop": 1,
+          "deadline": 48,
+          "value": 10,
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "t": 32,
+      "actions": {
+        "A0": [
+          "wait",
+          null
+        ],
+        "A1": [
+          "wait",
+          null
+        ],
+        "A2": [
+          "move",
+          7
+        ],
+        "B0": [
+          "charge",
+          1
+        ],
+        "B1": [
+          "move",
+          9
+        ],
+        "B2": [
+          "wait",
+          null
+        ]
+      },
+      "events": [
+        "port 1: charged B0"
+      ],
+      "robots": [
+        {
+          "id": "A0",
+          "fleet": "A",
+          "node": 6,
+          "battery": 10,
+          "cargo": null
+        },
+        {
+          "id": "A1",
+          "fleet": "A",
+          "node": 5,
+          "battery": 10,
+          "cargo": null
+        },
+        {
+          "id": "A2",
+          "fleet": "A",
+          "node": 7,
+          "battery": 7,
+          "cargo": 12
+        },
+        {
+          "id": "B0",
+          "fleet": "B",
+          "node": 6,
+          "battery": 8,
+          "cargo": null
+        },
+        {
+          "id": "B1",
+          "fleet": "B",
+          "node": 9,
+          "battery": 7,
+          "cargo": null
+        },
+        {
+          "id": "B2",
+          "fleet": "B",
+          "node": 11,
+          "battery": 7,
+          "cargo": null
+        }
+      ],
+      "reservations": [],
+      "tasks": [
+        {
+          "id": 0,
+          "fleet": "B",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 17,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 1,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 4,
+          "deadline": 16,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 2,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 9,
+          "deadline": 18,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 3,
+          "fleet": "A",
+          "pickup": 6,
+          "drop": 5,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 4,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 0,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 5,
+          "fleet": "B",
+          "pickup": 7,
+          "drop": 5,
+          "deadline": 26,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 6,
+          "fleet": "A",
+          "pickup": 9,
+          "drop": 3,
+          "deadline": 28,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 7,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 27,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 8,
+          "fleet": "B",
+          "pickup": 5,
+          "drop": 8,
+          "deadline": 33,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 9,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 4,
+          "deadline": 28,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 10,
+          "fleet": "B",
+          "pickup": 3,
+          "drop": 2,
+          "deadline": 32,
+          "value": 10,
+          "status": "missed"
+        },
+        {
+          "id": 11,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 11,
+          "deadline": 34,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 12,
+          "fleet": "A",
+          "pickup": 3,
+          "drop": 11,
+          "deadline": 44,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 13,
+          "fleet": "B",
+          "pickup": 9,
+          "drop": 1,
+          "deadline": 48,
+          "value": 10,
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "t": 33,
+      "actions": {
+        "A0": [
+          "move",
+          5
+        ],
+        "A1": [
+          "wait",
+          null
+        ],
+        "A2": [
+          "move",
+          11
+        ],
+        "B0": [
+          "move",
+          5
+        ],
+        "B1": [
+          "wait",
+          null
+        ],
+        "B2": [
+          "wait",
+          null
+        ]
+      },
+      "events": [],
+      "robots": [
+        {
+          "id": "A0",
+          "fleet": "A",
+          "node": 5,
+          "battery": 9,
+          "cargo": null
+        },
+        {
+          "id": "A1",
+          "fleet": "A",
+          "node": 5,
+          "battery": 10,
+          "cargo": null
+        },
+        {
+          "id": "A2",
+          "fleet": "A",
+          "node": 11,
+          "battery": 6,
+          "cargo": 12
+        },
+        {
+          "id": "B0",
+          "fleet": "B",
+          "node": 5,
+          "battery": 7,
+          "cargo": null
+        },
+        {
+          "id": "B1",
+          "fleet": "B",
+          "node": 9,
+          "battery": 7,
+          "cargo": null
+        },
+        {
+          "id": "B2",
+          "fleet": "B",
+          "node": 11,
+          "battery": 7,
+          "cargo": null
+        }
+      ],
+      "reservations": [],
+      "tasks": [
+        {
+          "id": 0,
+          "fleet": "B",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 17,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 1,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 4,
+          "deadline": 16,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 2,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 9,
+          "deadline": 18,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 3,
+          "fleet": "A",
+          "pickup": 6,
+          "drop": 5,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 4,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 0,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 5,
+          "fleet": "B",
+          "pickup": 7,
+          "drop": 5,
+          "deadline": 26,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 6,
+          "fleet": "A",
+          "pickup": 9,
+          "drop": 3,
+          "deadline": 28,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 7,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 27,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 8,
+          "fleet": "B",
+          "pickup": 5,
+          "drop": 8,
+          "deadline": 33,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 9,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 4,
+          "deadline": 28,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 10,
+          "fleet": "B",
+          "pickup": 3,
+          "drop": 2,
+          "deadline": 32,
+          "value": 10,
+          "status": "missed"
+        },
+        {
+          "id": 11,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 11,
+          "deadline": 34,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 12,
+          "fleet": "A",
+          "pickup": 3,
+          "drop": 11,
+          "deadline": 44,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 13,
+          "fleet": "B",
+          "pickup": 9,
+          "drop": 1,
+          "deadline": 48,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 14,
+          "fleet": "A",
+          "pickup": 0,
+          "drop": 4,
+          "deadline": 44,
+          "value": 10,
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "t": 34,
+      "actions": {
+        "A0": [
+          "move",
+          4
+        ],
+        "A1": [
+          "wait",
+          null
+        ],
+        "A2": [
+          "drop",
+          12
+        ],
+        "B0": [
+          "charge",
+          0
+        ],
+        "B1": [
+          "move",
+          5
+        ],
+        "B2": [
+          "move",
+          10
+        ]
+      },
+      "events": [
+        "port 0: charged B0",
+        "A2: delivered task 12"
+      ],
+      "robots": [
+        {
+          "id": "A0",
+          "fleet": "A",
+          "node": 4,
+          "battery": 8,
+          "cargo": null
+        },
+        {
+          "id": "A1",
+          "fleet": "A",
+          "node": 5,
+          "battery": 10,
+          "cargo": null
+        },
+        {
+          "id": "A2",
+          "fleet": "A",
+          "node": 11,
+          "battery": 5,
+          "cargo": null
+        },
+        {
+          "id": "B0",
+          "fleet": "B",
+          "node": 5,
+          "battery": 12,
+          "cargo": null
+        },
+        {
+          "id": "B1",
+          "fleet": "B",
+          "node": 5,
+          "battery": 6,
+          "cargo": null
+        },
+        {
+          "id": "B2",
+          "fleet": "B",
+          "node": 10,
+          "battery": 6,
+          "cargo": null
+        }
+      ],
+      "reservations": [],
+      "tasks": [
+        {
+          "id": 0,
+          "fleet": "B",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 17,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 1,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 4,
+          "deadline": 16,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 2,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 9,
+          "deadline": 18,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 3,
+          "fleet": "A",
+          "pickup": 6,
+          "drop": 5,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 4,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 0,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 5,
+          "fleet": "B",
+          "pickup": 7,
+          "drop": 5,
+          "deadline": 26,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 6,
+          "fleet": "A",
+          "pickup": 9,
+          "drop": 3,
+          "deadline": 28,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 7,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 27,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 8,
+          "fleet": "B",
+          "pickup": 5,
+          "drop": 8,
+          "deadline": 33,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 9,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 4,
+          "deadline": 28,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 10,
+          "fleet": "B",
+          "pickup": 3,
+          "drop": 2,
+          "deadline": 32,
+          "value": 10,
+          "status": "missed"
+        },
+        {
+          "id": 11,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 11,
+          "deadline": 34,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 12,
+          "fleet": "A",
+          "pickup": 3,
+          "drop": 11,
+          "deadline": 44,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 13,
+          "fleet": "B",
+          "pickup": 9,
+          "drop": 1,
+          "deadline": 48,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 14,
+          "fleet": "A",
+          "pickup": 0,
+          "drop": 4,
+          "deadline": 44,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 15,
+          "fleet": "B",
+          "pickup": 6,
+          "drop": 0,
+          "deadline": 45,
+          "value": 10,
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "t": 35,
+      "actions": {
+        "A0": [
+          "move",
+          0
+        ],
+        "A1": [
+          "wait",
+          null
+        ],
+        "A2": [
+          "move",
+          10
+        ],
+        "B0": [
+          "move",
+          6
+        ],
+        "B1": [
+          "move",
+          9
+        ],
+        "B2": [
+          "wait",
+          null
+        ]
+      },
+      "events": [],
+      "robots": [
+        {
+          "id": "A0",
+          "fleet": "A",
+          "node": 0,
+          "battery": 7,
+          "cargo": null
+        },
+        {
+          "id": "A1",
+          "fleet": "A",
+          "node": 5,
+          "battery": 10,
+          "cargo": null
+        },
+        {
+          "id": "A2",
+          "fleet": "A",
+          "node": 10,
+          "battery": 4,
+          "cargo": null
+        },
+        {
+          "id": "B0",
+          "fleet": "B",
+          "node": 6,
+          "battery": 11,
+          "cargo": null
+        },
+        {
+          "id": "B1",
+          "fleet": "B",
+          "node": 9,
+          "battery": 5,
+          "cargo": null
+        },
+        {
+          "id": "B2",
+          "fleet": "B",
+          "node": 10,
+          "battery": 6,
+          "cargo": null
+        }
+      ],
+      "reservations": [
+        {
+          "time": 37,
+          "port": 1,
+          "robot": "A2"
+        }
+      ],
+      "tasks": [
+        {
+          "id": 0,
+          "fleet": "B",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 17,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 1,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 4,
+          "deadline": 16,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 2,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 9,
+          "deadline": 18,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 3,
+          "fleet": "A",
+          "pickup": 6,
+          "drop": 5,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 4,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 0,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 5,
+          "fleet": "B",
+          "pickup": 7,
+          "drop": 5,
+          "deadline": 26,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 6,
+          "fleet": "A",
+          "pickup": 9,
+          "drop": 3,
+          "deadline": 28,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 7,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 27,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 8,
+          "fleet": "B",
+          "pickup": 5,
+          "drop": 8,
+          "deadline": 33,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 9,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 4,
+          "deadline": 28,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 10,
+          "fleet": "B",
+          "pickup": 3,
+          "drop": 2,
+          "deadline": 32,
+          "value": 10,
+          "status": "missed"
+        },
+        {
+          "id": 11,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 11,
+          "deadline": 34,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 12,
+          "fleet": "A",
+          "pickup": 3,
+          "drop": 11,
+          "deadline": 44,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 13,
+          "fleet": "B",
+          "pickup": 9,
+          "drop": 1,
+          "deadline": 48,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 14,
+          "fleet": "A",
+          "pickup": 0,
+          "drop": 4,
+          "deadline": 44,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 15,
+          "fleet": "B",
+          "pickup": 6,
+          "drop": 0,
+          "deadline": 45,
+          "value": 10,
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "t": 36,
+      "actions": {
+        "A0": [
+          "pick",
+          14
+        ],
+        "A1": [
+          "move",
+          9
+        ],
+        "A2": [
+          "move",
+          6
+        ],
+        "B0": [
+          "pick",
+          15
+        ],
+        "B1": [
+          "move",
+          5
+        ],
+        "B2": [
+          "move",
+          9
+        ]
+      },
+      "events": [],
+      "robots": [
+        {
+          "id": "A0",
+          "fleet": "A",
+          "node": 0,
+          "battery": 6,
+          "cargo": 14
+        },
+        {
+          "id": "A1",
+          "fleet": "A",
+          "node": 9,
+          "battery": 9,
+          "cargo": null
+        },
+        {
+          "id": "A2",
+          "fleet": "A",
+          "node": 6,
+          "battery": 3,
+          "cargo": null
+        },
+        {
+          "id": "B0",
+          "fleet": "B",
+          "node": 6,
+          "battery": 10,
+          "cargo": 15
+        },
+        {
+          "id": "B1",
+          "fleet": "B",
+          "node": 5,
+          "battery": 4,
+          "cargo": null
+        },
+        {
+          "id": "B2",
+          "fleet": "B",
+          "node": 9,
+          "battery": 5,
+          "cargo": null
+        }
+      ],
+      "reservations": [
+        {
+          "time": 37,
+          "port": 1,
+          "robot": "A2"
+        }
+      ],
+      "tasks": [
+        {
+          "id": 0,
+          "fleet": "B",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 17,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 1,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 4,
+          "deadline": 16,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 2,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 9,
+          "deadline": 18,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 3,
+          "fleet": "A",
+          "pickup": 6,
+          "drop": 5,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 4,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 0,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 5,
+          "fleet": "B",
+          "pickup": 7,
+          "drop": 5,
+          "deadline": 26,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 6,
+          "fleet": "A",
+          "pickup": 9,
+          "drop": 3,
+          "deadline": 28,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 7,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 27,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 8,
+          "fleet": "B",
+          "pickup": 5,
+          "drop": 8,
+          "deadline": 33,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 9,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 4,
+          "deadline": 28,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 10,
+          "fleet": "B",
+          "pickup": 3,
+          "drop": 2,
+          "deadline": 32,
+          "value": 10,
+          "status": "missed"
+        },
+        {
+          "id": 11,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 11,
+          "deadline": 34,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 12,
+          "fleet": "A",
+          "pickup": 3,
+          "drop": 11,
+          "deadline": 44,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 13,
+          "fleet": "B",
+          "pickup": 9,
+          "drop": 1,
+          "deadline": 48,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 14,
+          "fleet": "A",
+          "pickup": 0,
+          "drop": 4,
+          "deadline": 44,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 15,
+          "fleet": "B",
+          "pickup": 6,
+          "drop": 0,
+          "deadline": 45,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 16,
+          "fleet": "A",
+          "pickup": 9,
+          "drop": 10,
+          "deadline": 49,
+          "value": 10,
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "t": 37,
+      "actions": {
+        "A0": [
+          "move",
+          4
+        ],
+        "A1": [
+          "pick",
+          16
+        ],
+        "A2": [
+          "charge",
+          1
+        ],
+        "B0": [
+          "move",
+          5
+        ],
+        "B1": [
+          "charge",
+          0
+        ],
+        "B2": [
+          "move",
+          5
+        ]
+      },
+      "events": [
+        "port 0: charged B1",
+        "port 1: charged A2"
+      ],
+      "robots": [
+        {
+          "id": "A0",
+          "fleet": "A",
+          "node": 4,
+          "battery": 5,
+          "cargo": 14
+        },
+        {
+          "id": "A1",
+          "fleet": "A",
+          "node": 9,
+          "battery": 8,
+          "cargo": 16
+        },
+        {
+          "id": "A2",
+          "fleet": "A",
+          "node": 6,
+          "battery": 8,
+          "cargo": null
+        },
+        {
+          "id": "B0",
+          "fleet": "B",
+          "node": 5,
+          "battery": 9,
+          "cargo": 15
+        },
+        {
+          "id": "B1",
+          "fleet": "B",
+          "node": 5,
+          "battery": 9,
+          "cargo": null
+        },
+        {
+          "id": "B2",
+          "fleet": "B",
+          "node": 5,
+          "battery": 4,
+          "cargo": null
+        }
+      ],
+      "reservations": [],
+      "tasks": [
+        {
+          "id": 0,
+          "fleet": "B",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 17,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 1,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 4,
+          "deadline": 16,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 2,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 9,
+          "deadline": 18,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 3,
+          "fleet": "A",
+          "pickup": 6,
+          "drop": 5,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 4,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 0,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 5,
+          "fleet": "B",
+          "pickup": 7,
+          "drop": 5,
+          "deadline": 26,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 6,
+          "fleet": "A",
+          "pickup": 9,
+          "drop": 3,
+          "deadline": 28,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 7,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 27,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 8,
+          "fleet": "B",
+          "pickup": 5,
+          "drop": 8,
+          "deadline": 33,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 9,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 4,
+          "deadline": 28,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 10,
+          "fleet": "B",
+          "pickup": 3,
+          "drop": 2,
+          "deadline": 32,
+          "value": 10,
+          "status": "missed"
+        },
+        {
+          "id": 11,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 11,
+          "deadline": 34,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 12,
+          "fleet": "A",
+          "pickup": 3,
+          "drop": 11,
+          "deadline": 44,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 13,
+          "fleet": "B",
+          "pickup": 9,
+          "drop": 1,
+          "deadline": 48,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 14,
+          "fleet": "A",
+          "pickup": 0,
+          "drop": 4,
+          "deadline": 44,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 15,
+          "fleet": "B",
+          "pickup": 6,
+          "drop": 0,
+          "deadline": 45,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 16,
+          "fleet": "A",
+          "pickup": 9,
+          "drop": 10,
+          "deadline": 49,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 17,
+          "fleet": "A",
+          "pickup": 1,
+          "drop": 10,
+          "deadline": 49,
+          "value": 10,
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "t": 38,
+      "actions": {
+        "A0": [
+          "move",
+          5
+        ],
+        "A1": [
+          "move",
+          10
+        ],
+        "A2": [
+          "move",
+          5
+        ],
+        "B0": [
+          "move",
+          4
+        ],
+        "B1": [
+          "move",
+          9
+        ],
+        "B2": [
+          "charge",
+          0
+        ]
+      },
+      "events": [
+        "port 0: charged B2"
+      ],
+      "robots": [
+        {
+          "id": "A0",
+          "fleet": "A",
+          "node": 5,
+          "battery": 4,
+          "cargo": 14
+        },
+        {
+          "id": "A1",
+          "fleet": "A",
+          "node": 10,
+          "battery": 7,
+          "cargo": 16
+        },
+        {
+          "id": "A2",
+          "fleet": "A",
+          "node": 5,
+          "battery": 7,
+          "cargo": null
+        },
+        {
+          "id": "B0",
+          "fleet": "B",
+          "node": 4,
+          "battery": 8,
+          "cargo": 15
+        },
+        {
+          "id": "B1",
+          "fleet": "B",
+          "node": 9,
+          "battery": 8,
+          "cargo": null
+        },
+        {
+          "id": "B2",
+          "fleet": "B",
+          "node": 5,
+          "battery": 9,
+          "cargo": null
+        }
+      ],
+      "reservations": [
+        {
+          "time": 39,
+          "port": 0,
+          "robot": "A0"
+        }
+      ],
+      "tasks": [
+        {
+          "id": 0,
+          "fleet": "B",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 17,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 1,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 4,
+          "deadline": 16,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 2,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 9,
+          "deadline": 18,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 3,
+          "fleet": "A",
+          "pickup": 6,
+          "drop": 5,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 4,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 0,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 5,
+          "fleet": "B",
+          "pickup": 7,
+          "drop": 5,
+          "deadline": 26,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 6,
+          "fleet": "A",
+          "pickup": 9,
+          "drop": 3,
+          "deadline": 28,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 7,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 27,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 8,
+          "fleet": "B",
+          "pickup": 5,
+          "drop": 8,
+          "deadline": 33,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 9,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 4,
+          "deadline": 28,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 10,
+          "fleet": "B",
+          "pickup": 3,
+          "drop": 2,
+          "deadline": 32,
+          "value": 10,
+          "status": "missed"
+        },
+        {
+          "id": 11,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 11,
+          "deadline": 34,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 12,
+          "fleet": "A",
+          "pickup": 3,
+          "drop": 11,
+          "deadline": 44,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 13,
+          "fleet": "B",
+          "pickup": 9,
+          "drop": 1,
+          "deadline": 48,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 14,
+          "fleet": "A",
+          "pickup": 0,
+          "drop": 4,
+          "deadline": 44,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 15,
+          "fleet": "B",
+          "pickup": 6,
+          "drop": 0,
+          "deadline": 45,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 16,
+          "fleet": "A",
+          "pickup": 9,
+          "drop": 10,
+          "deadline": 49,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 17,
+          "fleet": "A",
+          "pickup": 1,
+          "drop": 10,
+          "deadline": 49,
+          "value": 10,
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "t": 39,
+      "actions": {
+        "A0": [
+          "charge",
+          0
+        ],
+        "A1": [
+          "drop",
+          16
+        ],
+        "A2": [
+          "move",
+          1
+        ],
+        "B0": [
+          "move",
+          0
+        ],
+        "B1": [
+          "pick",
+          13
+        ],
+        "B2": [
+          "wait",
+          null
+        ]
+      },
+      "events": [
+        "port 0: charged A0",
+        "A1: delivered task 16"
+      ],
+      "robots": [
+        {
+          "id": "A0",
+          "fleet": "A",
+          "node": 5,
+          "battery": 9,
+          "cargo": 14
+        },
+        {
+          "id": "A1",
+          "fleet": "A",
+          "node": 10,
+          "battery": 6,
+          "cargo": null
+        },
+        {
+          "id": "A2",
+          "fleet": "A",
+          "node": 1,
+          "battery": 6,
+          "cargo": null
+        },
+        {
+          "id": "B0",
+          "fleet": "B",
+          "node": 0,
+          "battery": 7,
+          "cargo": 15
+        },
+        {
+          "id": "B1",
+          "fleet": "B",
+          "node": 9,
+          "battery": 7,
+          "cargo": 13
+        },
+        {
+          "id": "B2",
+          "fleet": "B",
+          "node": 5,
+          "battery": 9,
+          "cargo": null
+        }
+      ],
+      "reservations": [],
+      "tasks": [
+        {
+          "id": 0,
+          "fleet": "B",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 17,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 1,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 4,
+          "deadline": 16,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 2,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 9,
+          "deadline": 18,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 3,
+          "fleet": "A",
+          "pickup": 6,
+          "drop": 5,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 4,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 0,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 5,
+          "fleet": "B",
+          "pickup": 7,
+          "drop": 5,
+          "deadline": 26,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 6,
+          "fleet": "A",
+          "pickup": 9,
+          "drop": 3,
+          "deadline": 28,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 7,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 27,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 8,
+          "fleet": "B",
+          "pickup": 5,
+          "drop": 8,
+          "deadline": 33,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 9,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 4,
+          "deadline": 28,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 10,
+          "fleet": "B",
+          "pickup": 3,
+          "drop": 2,
+          "deadline": 32,
+          "value": 10,
+          "status": "missed"
+        },
+        {
+          "id": 11,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 11,
+          "deadline": 34,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 12,
+          "fleet": "A",
+          "pickup": 3,
+          "drop": 11,
+          "deadline": 44,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 13,
+          "fleet": "B",
+          "pickup": 9,
+          "drop": 1,
+          "deadline": 48,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 14,
+          "fleet": "A",
+          "pickup": 0,
+          "drop": 4,
+          "deadline": 44,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 15,
+          "fleet": "B",
+          "pickup": 6,
+          "drop": 0,
+          "deadline": 45,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 16,
+          "fleet": "A",
+          "pickup": 9,
+          "drop": 10,
+          "deadline": 49,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 17,
+          "fleet": "A",
+          "pickup": 1,
+          "drop": 10,
+          "deadline": 49,
+          "value": 10,
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "t": 40,
+      "actions": {
+        "A0": [
+          "move",
+          4
+        ],
+        "A1": [
+          "move",
+          6
+        ],
+        "A2": [
+          "pick",
+          17
+        ],
+        "B0": [
+          "drop",
+          15
+        ],
+        "B1": [
+          "move",
+          5
+        ],
+        "B2": [
+          "wait",
+          null
+        ]
+      },
+      "events": [
+        "B0: delivered task 15"
+      ],
+      "robots": [
+        {
+          "id": "A0",
+          "fleet": "A",
+          "node": 4,
+          "battery": 8,
+          "cargo": 14
+        },
+        {
+          "id": "A1",
+          "fleet": "A",
+          "node": 6,
+          "battery": 5,
+          "cargo": null
+        },
+        {
+          "id": "A2",
+          "fleet": "A",
+          "node": 1,
+          "battery": 5,
+          "cargo": 17
+        },
+        {
+          "id": "B0",
+          "fleet": "B",
+          "node": 0,
+          "battery": 6,
+          "cargo": null
+        },
+        {
+          "id": "B1",
+          "fleet": "B",
+          "node": 5,
+          "battery": 6,
+          "cargo": 13
+        },
+        {
+          "id": "B2",
+          "fleet": "B",
+          "node": 5,
+          "battery": 9,
+          "cargo": null
+        }
+      ],
+      "reservations": [
+        {
+          "time": 41,
+          "port": 1,
+          "robot": "A1"
+        }
+      ],
+      "tasks": [
+        {
+          "id": 0,
+          "fleet": "B",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 17,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 1,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 4,
+          "deadline": 16,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 2,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 9,
+          "deadline": 18,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 3,
+          "fleet": "A",
+          "pickup": 6,
+          "drop": 5,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 4,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 0,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 5,
+          "fleet": "B",
+          "pickup": 7,
+          "drop": 5,
+          "deadline": 26,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 6,
+          "fleet": "A",
+          "pickup": 9,
+          "drop": 3,
+          "deadline": 28,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 7,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 27,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 8,
+          "fleet": "B",
+          "pickup": 5,
+          "drop": 8,
+          "deadline": 33,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 9,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 4,
+          "deadline": 28,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 10,
+          "fleet": "B",
+          "pickup": 3,
+          "drop": 2,
+          "deadline": 32,
+          "value": 10,
+          "status": "missed"
+        },
+        {
+          "id": 11,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 11,
+          "deadline": 34,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 12,
+          "fleet": "A",
+          "pickup": 3,
+          "drop": 11,
+          "deadline": 44,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 13,
+          "fleet": "B",
+          "pickup": 9,
+          "drop": 1,
+          "deadline": 48,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 14,
+          "fleet": "A",
+          "pickup": 0,
+          "drop": 4,
+          "deadline": 44,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 15,
+          "fleet": "B",
+          "pickup": 6,
+          "drop": 0,
+          "deadline": 45,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 16,
+          "fleet": "A",
+          "pickup": 9,
+          "drop": 10,
+          "deadline": 49,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 17,
+          "fleet": "A",
+          "pickup": 1,
+          "drop": 10,
+          "deadline": 49,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 18,
+          "fleet": "A",
+          "pickup": 0,
+          "drop": 3,
+          "deadline": 49,
+          "value": 10,
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "t": 41,
+      "actions": {
+        "A0": [
+          "drop",
+          14
+        ],
+        "A1": [
+          "charge",
+          1
+        ],
+        "A2": [
+          "move",
+          5
+        ],
+        "B0": [
+          "wait",
+          null
+        ],
+        "B1": [
+          "move",
+          1
+        ],
+        "B2": [
+          "wait",
+          null
+        ]
+      },
+      "events": [
+        "port 1: charged A1",
+        "A0: delivered task 14"
+      ],
+      "robots": [
+        {
+          "id": "A0",
+          "fleet": "A",
+          "node": 4,
+          "battery": 7,
+          "cargo": null
+        },
+        {
+          "id": "A1",
+          "fleet": "A",
+          "node": 6,
+          "battery": 10,
+          "cargo": null
+        },
+        {
+          "id": "A2",
+          "fleet": "A",
+          "node": 5,
+          "battery": 4,
+          "cargo": 17
+        },
+        {
+          "id": "B0",
+          "fleet": "B",
+          "node": 0,
+          "battery": 6,
+          "cargo": null
+        },
+        {
+          "id": "B1",
+          "fleet": "B",
+          "node": 1,
+          "battery": 5,
+          "cargo": 13
+        },
+        {
+          "id": "B2",
+          "fleet": "B",
+          "node": 5,
+          "battery": 9,
+          "cargo": null
+        }
+      ],
+      "reservations": [
+        {
+          "time": 42,
+          "port": 0,
+          "robot": "A2"
+        }
+      ],
+      "tasks": [
+        {
+          "id": 0,
+          "fleet": "B",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 17,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 1,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 4,
+          "deadline": 16,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 2,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 9,
+          "deadline": 18,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 3,
+          "fleet": "A",
+          "pickup": 6,
+          "drop": 5,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 4,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 0,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 5,
+          "fleet": "B",
+          "pickup": 7,
+          "drop": 5,
+          "deadline": 26,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 6,
+          "fleet": "A",
+          "pickup": 9,
+          "drop": 3,
+          "deadline": 28,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 7,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 27,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 8,
+          "fleet": "B",
+          "pickup": 5,
+          "drop": 8,
+          "deadline": 33,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 9,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 4,
+          "deadline": 28,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 10,
+          "fleet": "B",
+          "pickup": 3,
+          "drop": 2,
+          "deadline": 32,
+          "value": 10,
+          "status": "missed"
+        },
+        {
+          "id": 11,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 11,
+          "deadline": 34,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 12,
+          "fleet": "A",
+          "pickup": 3,
+          "drop": 11,
+          "deadline": 44,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 13,
+          "fleet": "B",
+          "pickup": 9,
+          "drop": 1,
+          "deadline": 48,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 14,
+          "fleet": "A",
+          "pickup": 0,
+          "drop": 4,
+          "deadline": 44,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 15,
+          "fleet": "B",
+          "pickup": 6,
+          "drop": 0,
+          "deadline": 45,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 16,
+          "fleet": "A",
+          "pickup": 9,
+          "drop": 10,
+          "deadline": 49,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 17,
+          "fleet": "A",
+          "pickup": 1,
+          "drop": 10,
+          "deadline": 49,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 18,
+          "fleet": "A",
+          "pickup": 0,
+          "drop": 3,
+          "deadline": 49,
+          "value": 10,
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "t": 42,
+      "actions": {
+        "A0": [
+          "move",
+          5
+        ],
+        "A1": [
+          "move",
+          5
+        ],
+        "A2": [
+          "charge",
+          0
+        ],
+        "B0": [
+          "wait",
+          null
+        ],
+        "B1": [
+          "move",
+          5
+        ],
+        "B2": [
+          "wait",
+          null
+        ]
+      },
+      "events": [
+        "port 0: charged A2"
+      ],
+      "robots": [
+        {
+          "id": "A0",
+          "fleet": "A",
+          "node": 5,
+          "battery": 6,
+          "cargo": null
+        },
+        {
+          "id": "A1",
+          "fleet": "A",
+          "node": 5,
+          "battery": 9,
+          "cargo": null
+        },
+        {
+          "id": "A2",
+          "fleet": "A",
+          "node": 5,
+          "battery": 9,
+          "cargo": 17
+        },
+        {
+          "id": "B0",
+          "fleet": "B",
+          "node": 0,
+          "battery": 6,
+          "cargo": null
+        },
+        {
+          "id": "B1",
+          "fleet": "B",
+          "node": 5,
+          "battery": 4,
+          "cargo": 13
+        },
+        {
+          "id": "B2",
+          "fleet": "B",
+          "node": 5,
+          "battery": 9,
+          "cargo": null
+        }
+      ],
+      "reservations": [
+        {
+          "time": 43,
+          "port": 0,
+          "robot": "A0"
+        }
+      ],
+      "tasks": [
+        {
+          "id": 0,
+          "fleet": "B",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 17,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 1,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 4,
+          "deadline": 16,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 2,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 9,
+          "deadline": 18,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 3,
+          "fleet": "A",
+          "pickup": 6,
+          "drop": 5,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 4,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 0,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 5,
+          "fleet": "B",
+          "pickup": 7,
+          "drop": 5,
+          "deadline": 26,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 6,
+          "fleet": "A",
+          "pickup": 9,
+          "drop": 3,
+          "deadline": 28,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 7,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 27,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 8,
+          "fleet": "B",
+          "pickup": 5,
+          "drop": 8,
+          "deadline": 33,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 9,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 4,
+          "deadline": 28,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 10,
+          "fleet": "B",
+          "pickup": 3,
+          "drop": 2,
+          "deadline": 32,
+          "value": 10,
+          "status": "missed"
+        },
+        {
+          "id": 11,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 11,
+          "deadline": 34,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 12,
+          "fleet": "A",
+          "pickup": 3,
+          "drop": 11,
+          "deadline": 44,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 13,
+          "fleet": "B",
+          "pickup": 9,
+          "drop": 1,
+          "deadline": 48,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 14,
+          "fleet": "A",
+          "pickup": 0,
+          "drop": 4,
+          "deadline": 44,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 15,
+          "fleet": "B",
+          "pickup": 6,
+          "drop": 0,
+          "deadline": 45,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 16,
+          "fleet": "A",
+          "pickup": 9,
+          "drop": 10,
+          "deadline": 49,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 17,
+          "fleet": "A",
+          "pickup": 1,
+          "drop": 10,
+          "deadline": 49,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 18,
+          "fleet": "A",
+          "pickup": 0,
+          "drop": 3,
+          "deadline": 49,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 19,
+          "fleet": "A",
+          "pickup": 10,
+          "drop": 0,
+          "deadline": 49,
+          "value": 10,
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "t": 43,
+      "actions": {
+        "A0": [
+          "charge",
+          0
+        ],
+        "A1": [
+          "move",
+          4
+        ],
+        "A2": [
+          "move",
+          6
+        ],
+        "B0": [
+          "move",
+          4
+        ],
+        "B1": [
+          "charge",
+          0
+        ],
+        "B2": [
+          "wait",
+          null
+        ]
+      },
+      "events": [
+        "port 0: charged A0"
+      ],
+      "robots": [
+        {
+          "id": "A0",
+          "fleet": "A",
+          "node": 5,
+          "battery": 11,
+          "cargo": null
+        },
+        {
+          "id": "A1",
+          "fleet": "A",
+          "node": 4,
+          "battery": 8,
+          "cargo": null
+        },
+        {
+          "id": "A2",
+          "fleet": "A",
+          "node": 6,
+          "battery": 8,
+          "cargo": 17
+        },
+        {
+          "id": "B0",
+          "fleet": "B",
+          "node": 4,
+          "battery": 5,
+          "cargo": null
+        },
+        {
+          "id": "B1",
+          "fleet": "B",
+          "node": 5,
+          "battery": 4,
+          "cargo": 13
+        },
+        {
+          "id": "B2",
+          "fleet": "B",
+          "node": 5,
+          "battery": 9,
+          "cargo": null
+        }
+      ],
+      "reservations": [],
+      "tasks": [
+        {
+          "id": 0,
+          "fleet": "B",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 17,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 1,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 4,
+          "deadline": 16,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 2,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 9,
+          "deadline": 18,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 3,
+          "fleet": "A",
+          "pickup": 6,
+          "drop": 5,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 4,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 0,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 5,
+          "fleet": "B",
+          "pickup": 7,
+          "drop": 5,
+          "deadline": 26,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 6,
+          "fleet": "A",
+          "pickup": 9,
+          "drop": 3,
+          "deadline": 28,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 7,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 27,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 8,
+          "fleet": "B",
+          "pickup": 5,
+          "drop": 8,
+          "deadline": 33,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 9,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 4,
+          "deadline": 28,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 10,
+          "fleet": "B",
+          "pickup": 3,
+          "drop": 2,
+          "deadline": 32,
+          "value": 10,
+          "status": "missed"
+        },
+        {
+          "id": 11,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 11,
+          "deadline": 34,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 12,
+          "fleet": "A",
+          "pickup": 3,
+          "drop": 11,
+          "deadline": 44,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 13,
+          "fleet": "B",
+          "pickup": 9,
+          "drop": 1,
+          "deadline": 48,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 14,
+          "fleet": "A",
+          "pickup": 0,
+          "drop": 4,
+          "deadline": 44,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 15,
+          "fleet": "B",
+          "pickup": 6,
+          "drop": 0,
+          "deadline": 45,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 16,
+          "fleet": "A",
+          "pickup": 9,
+          "drop": 10,
+          "deadline": 49,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 17,
+          "fleet": "A",
+          "pickup": 1,
+          "drop": 10,
+          "deadline": 49,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 18,
+          "fleet": "A",
+          "pickup": 0,
+          "drop": 3,
+          "deadline": 49,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 19,
+          "fleet": "A",
+          "pickup": 10,
+          "drop": 0,
+          "deadline": 49,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 20,
+          "fleet": "A",
+          "pickup": 4,
+          "drop": 1,
+          "deadline": 49,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 21,
+          "fleet": "B",
+          "pickup": 4,
+          "drop": 5,
+          "deadline": 49,
+          "value": 10,
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "t": 44,
+      "actions": {
+        "A0": [
+          "move",
+          4
+        ],
+        "A1": [
+          "move",
+          0
+        ],
+        "A2": [
+          "move",
+          10
+        ],
+        "B0": [
+          "move",
+          5
+        ],
+        "B1": [
+          "charge",
+          0
+        ],
+        "B2": [
+          "move",
+          4
+        ]
+      },
+      "events": [
+        "port 0: charged B1"
+      ],
+      "robots": [
+        {
+          "id": "A0",
+          "fleet": "A",
+          "node": 4,
+          "battery": 10,
+          "cargo": null
+        },
+        {
+          "id": "A1",
+          "fleet": "A",
+          "node": 0,
+          "battery": 7,
+          "cargo": null
+        },
+        {
+          "id": "A2",
+          "fleet": "A",
+          "node": 10,
+          "battery": 7,
+          "cargo": 17
+        },
+        {
+          "id": "B0",
+          "fleet": "B",
+          "node": 5,
+          "battery": 4,
+          "cargo": null
+        },
+        {
+          "id": "B1",
+          "fleet": "B",
+          "node": 5,
+          "battery": 9,
+          "cargo": 13
+        },
+        {
+          "id": "B2",
+          "fleet": "B",
+          "node": 4,
+          "battery": 8,
+          "cargo": null
+        }
+      ],
+      "reservations": [],
+      "tasks": [
+        {
+          "id": 0,
+          "fleet": "B",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 17,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 1,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 4,
+          "deadline": 16,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 2,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 9,
+          "deadline": 18,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 3,
+          "fleet": "A",
+          "pickup": 6,
+          "drop": 5,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 4,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 0,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 5,
+          "fleet": "B",
+          "pickup": 7,
+          "drop": 5,
+          "deadline": 26,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 6,
+          "fleet": "A",
+          "pickup": 9,
+          "drop": 3,
+          "deadline": 28,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 7,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 27,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 8,
+          "fleet": "B",
+          "pickup": 5,
+          "drop": 8,
+          "deadline": 33,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 9,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 4,
+          "deadline": 28,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 10,
+          "fleet": "B",
+          "pickup": 3,
+          "drop": 2,
+          "deadline": 32,
+          "value": 10,
+          "status": "missed"
+        },
+        {
+          "id": 11,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 11,
+          "deadline": 34,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 12,
+          "fleet": "A",
+          "pickup": 3,
+          "drop": 11,
+          "deadline": 44,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 13,
+          "fleet": "B",
+          "pickup": 9,
+          "drop": 1,
+          "deadline": 48,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 14,
+          "fleet": "A",
+          "pickup": 0,
+          "drop": 4,
+          "deadline": 44,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 15,
+          "fleet": "B",
+          "pickup": 6,
+          "drop": 0,
+          "deadline": 45,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 16,
+          "fleet": "A",
+          "pickup": 9,
+          "drop": 10,
+          "deadline": 49,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 17,
+          "fleet": "A",
+          "pickup": 1,
+          "drop": 10,
+          "deadline": 49,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 18,
+          "fleet": "A",
+          "pickup": 0,
+          "drop": 3,
+          "deadline": 49,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 19,
+          "fleet": "A",
+          "pickup": 10,
+          "drop": 0,
+          "deadline": 49,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 20,
+          "fleet": "A",
+          "pickup": 4,
+          "drop": 1,
+          "deadline": 49,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 21,
+          "fleet": "B",
+          "pickup": 4,
+          "drop": 5,
+          "deadline": 49,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 22,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 49,
+          "value": 10,
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "t": 45,
+      "actions": {
+        "A0": [
+          "pick",
+          20
+        ],
+        "A1": [
+          "pick",
+          18
+        ],
+        "A2": [
+          "drop",
+          17
+        ],
+        "B0": [
+          "charge",
+          0
+        ],
+        "B1": [
+          "move",
+          1
+        ],
+        "B2": [
+          "pick",
+          21
+        ]
+      },
+      "events": [
+        "port 0: charged B0",
+        "A2: delivered task 17"
+      ],
+      "robots": [
+        {
+          "id": "A0",
+          "fleet": "A",
+          "node": 4,
+          "battery": 9,
+          "cargo": 20
+        },
+        {
+          "id": "A1",
+          "fleet": "A",
+          "node": 0,
+          "battery": 6,
+          "cargo": 18
+        },
+        {
+          "id": "A2",
+          "fleet": "A",
+          "node": 10,
+          "battery": 6,
+          "cargo": null
+        },
+        {
+          "id": "B0",
+          "fleet": "B",
+          "node": 5,
+          "battery": 9,
+          "cargo": null
+        },
+        {
+          "id": "B1",
+          "fleet": "B",
+          "node": 1,
+          "battery": 8,
+          "cargo": 13
+        },
+        {
+          "id": "B2",
+          "fleet": "B",
+          "node": 4,
+          "battery": 7,
+          "cargo": 21
+        }
+      ],
+      "reservations": [],
+      "tasks": [
+        {
+          "id": 0,
+          "fleet": "B",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 17,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 1,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 4,
+          "deadline": 16,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 2,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 9,
+          "deadline": 18,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 3,
+          "fleet": "A",
+          "pickup": 6,
+          "drop": 5,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 4,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 0,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 5,
+          "fleet": "B",
+          "pickup": 7,
+          "drop": 5,
+          "deadline": 26,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 6,
+          "fleet": "A",
+          "pickup": 9,
+          "drop": 3,
+          "deadline": 28,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 7,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 27,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 8,
+          "fleet": "B",
+          "pickup": 5,
+          "drop": 8,
+          "deadline": 33,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 9,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 4,
+          "deadline": 28,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 10,
+          "fleet": "B",
+          "pickup": 3,
+          "drop": 2,
+          "deadline": 32,
+          "value": 10,
+          "status": "missed"
+        },
+        {
+          "id": 11,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 11,
+          "deadline": 34,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 12,
+          "fleet": "A",
+          "pickup": 3,
+          "drop": 11,
+          "deadline": 44,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 13,
+          "fleet": "B",
+          "pickup": 9,
+          "drop": 1,
+          "deadline": 48,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 14,
+          "fleet": "A",
+          "pickup": 0,
+          "drop": 4,
+          "deadline": 44,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 15,
+          "fleet": "B",
+          "pickup": 6,
+          "drop": 0,
+          "deadline": 45,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 16,
+          "fleet": "A",
+          "pickup": 9,
+          "drop": 10,
+          "deadline": 49,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 17,
+          "fleet": "A",
+          "pickup": 1,
+          "drop": 10,
+          "deadline": 49,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 18,
+          "fleet": "A",
+          "pickup": 0,
+          "drop": 3,
+          "deadline": 49,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 19,
+          "fleet": "A",
+          "pickup": 10,
+          "drop": 0,
+          "deadline": 49,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 20,
+          "fleet": "A",
+          "pickup": 4,
+          "drop": 1,
+          "deadline": 49,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 21,
+          "fleet": "B",
+          "pickup": 4,
+          "drop": 5,
+          "deadline": 49,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 22,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 49,
+          "value": 10,
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "t": 46,
+      "actions": {
+        "A0": [
+          "move",
+          5
+        ],
+        "A1": [
+          "move",
+          1
+        ],
+        "A2": [
+          "move",
+          11
+        ],
+        "B0": [
+          "wait",
+          null
+        ],
+        "B1": [
+          "drop",
+          13
+        ],
+        "B2": [
+          "move",
+          5
+        ]
+      },
+      "events": [
+        "B1: delivered task 13"
+      ],
+      "robots": [
+        {
+          "id": "A0",
+          "fleet": "A",
+          "node": 5,
+          "battery": 8,
+          "cargo": 20
+        },
+        {
+          "id": "A1",
+          "fleet": "A",
+          "node": 1,
+          "battery": 5,
+          "cargo": 18
+        },
+        {
+          "id": "A2",
+          "fleet": "A",
+          "node": 11,
+          "battery": 5,
+          "cargo": null
+        },
+        {
+          "id": "B0",
+          "fleet": "B",
+          "node": 5,
+          "battery": 9,
+          "cargo": null
+        },
+        {
+          "id": "B1",
+          "fleet": "B",
+          "node": 1,
+          "battery": 7,
+          "cargo": null
+        },
+        {
+          "id": "B2",
+          "fleet": "B",
+          "node": 5,
+          "battery": 6,
+          "cargo": 21
+        }
+      ],
+      "reservations": [],
+      "tasks": [
+        {
+          "id": 0,
+          "fleet": "B",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 17,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 1,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 4,
+          "deadline": 16,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 2,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 9,
+          "deadline": 18,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 3,
+          "fleet": "A",
+          "pickup": 6,
+          "drop": 5,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 4,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 0,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 5,
+          "fleet": "B",
+          "pickup": 7,
+          "drop": 5,
+          "deadline": 26,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 6,
+          "fleet": "A",
+          "pickup": 9,
+          "drop": 3,
+          "deadline": 28,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 7,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 27,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 8,
+          "fleet": "B",
+          "pickup": 5,
+          "drop": 8,
+          "deadline": 33,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 9,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 4,
+          "deadline": 28,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 10,
+          "fleet": "B",
+          "pickup": 3,
+          "drop": 2,
+          "deadline": 32,
+          "value": 10,
+          "status": "missed"
+        },
+        {
+          "id": 11,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 11,
+          "deadline": 34,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 12,
+          "fleet": "A",
+          "pickup": 3,
+          "drop": 11,
+          "deadline": 44,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 13,
+          "fleet": "B",
+          "pickup": 9,
+          "drop": 1,
+          "deadline": 48,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 14,
+          "fleet": "A",
+          "pickup": 0,
+          "drop": 4,
+          "deadline": 44,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 15,
+          "fleet": "B",
+          "pickup": 6,
+          "drop": 0,
+          "deadline": 45,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 16,
+          "fleet": "A",
+          "pickup": 9,
+          "drop": 10,
+          "deadline": 49,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 17,
+          "fleet": "A",
+          "pickup": 1,
+          "drop": 10,
+          "deadline": 49,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 18,
+          "fleet": "A",
+          "pickup": 0,
+          "drop": 3,
+          "deadline": 49,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 19,
+          "fleet": "A",
+          "pickup": 10,
+          "drop": 0,
+          "deadline": 49,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 20,
+          "fleet": "A",
+          "pickup": 4,
+          "drop": 1,
+          "deadline": 49,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 21,
+          "fleet": "B",
+          "pickup": 4,
+          "drop": 5,
+          "deadline": 49,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 22,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 49,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 23,
+          "fleet": "A",
+          "pickup": 11,
+          "drop": 7,
+          "deadline": 49,
+          "value": 10,
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "t": 47,
+      "actions": {
+        "A0": [
+          "move",
+          1
+        ],
+        "A1": [
+          "move",
+          5
+        ],
+        "A2": [
+          "move",
+          10
+        ],
+        "B0": [
+          "wait",
+          null
+        ],
+        "B1": [
+          "wait",
+          null
+        ],
+        "B2": [
+          "drop",
+          21
+        ]
+      },
+      "events": [
+        "B2: delivered task 21"
+      ],
+      "robots": [
+        {
+          "id": "A0",
+          "fleet": "A",
+          "node": 1,
+          "battery": 7,
+          "cargo": 20
+        },
+        {
+          "id": "A1",
+          "fleet": "A",
+          "node": 5,
+          "battery": 4,
+          "cargo": 18
+        },
+        {
+          "id": "A2",
+          "fleet": "A",
+          "node": 10,
+          "battery": 4,
+          "cargo": null
+        },
+        {
+          "id": "B0",
+          "fleet": "B",
+          "node": 5,
+          "battery": 9,
+          "cargo": null
+        },
+        {
+          "id": "B1",
+          "fleet": "B",
+          "node": 1,
+          "battery": 7,
+          "cargo": null
+        },
+        {
+          "id": "B2",
+          "fleet": "B",
+          "node": 5,
+          "battery": 5,
+          "cargo": null
+        }
+      ],
+      "reservations": [
+        {
+          "time": 48,
+          "port": 0,
+          "robot": "A1"
+        },
+        {
+          "time": 49,
+          "port": 1,
+          "robot": "A2"
+        }
+      ],
+      "tasks": [
+        {
+          "id": 0,
+          "fleet": "B",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 17,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 1,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 4,
+          "deadline": 16,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 2,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 9,
+          "deadline": 18,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 3,
+          "fleet": "A",
+          "pickup": 6,
+          "drop": 5,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 4,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 0,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 5,
+          "fleet": "B",
+          "pickup": 7,
+          "drop": 5,
+          "deadline": 26,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 6,
+          "fleet": "A",
+          "pickup": 9,
+          "drop": 3,
+          "deadline": 28,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 7,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 27,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 8,
+          "fleet": "B",
+          "pickup": 5,
+          "drop": 8,
+          "deadline": 33,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 9,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 4,
+          "deadline": 28,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 10,
+          "fleet": "B",
+          "pickup": 3,
+          "drop": 2,
+          "deadline": 32,
+          "value": 10,
+          "status": "missed"
+        },
+        {
+          "id": 11,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 11,
+          "deadline": 34,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 12,
+          "fleet": "A",
+          "pickup": 3,
+          "drop": 11,
+          "deadline": 44,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 13,
+          "fleet": "B",
+          "pickup": 9,
+          "drop": 1,
+          "deadline": 48,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 14,
+          "fleet": "A",
+          "pickup": 0,
+          "drop": 4,
+          "deadline": 44,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 15,
+          "fleet": "B",
+          "pickup": 6,
+          "drop": 0,
+          "deadline": 45,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 16,
+          "fleet": "A",
+          "pickup": 9,
+          "drop": 10,
+          "deadline": 49,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 17,
+          "fleet": "A",
+          "pickup": 1,
+          "drop": 10,
+          "deadline": 49,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 18,
+          "fleet": "A",
+          "pickup": 0,
+          "drop": 3,
+          "deadline": 49,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 19,
+          "fleet": "A",
+          "pickup": 10,
+          "drop": 0,
+          "deadline": 49,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 20,
+          "fleet": "A",
+          "pickup": 4,
+          "drop": 1,
+          "deadline": 49,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 21,
+          "fleet": "B",
+          "pickup": 4,
+          "drop": 5,
+          "deadline": 49,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 22,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 49,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 23,
+          "fleet": "A",
+          "pickup": 11,
+          "drop": 7,
+          "deadline": 49,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 24,
+          "fleet": "A",
+          "pickup": 0,
+          "drop": 10,
+          "deadline": 49,
+          "value": 10,
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "t": 48,
+      "actions": {
+        "A0": [
+          "drop",
+          20
+        ],
+        "A1": [
+          "charge",
+          0
+        ],
+        "A2": [
+          "move",
+          6
+        ],
+        "B0": [
+          "wait",
+          null
+        ],
+        "B1": [
+          "wait",
+          null
+        ],
+        "B2": [
+          "charge",
+          0
+        ]
+      },
+      "events": [
+        "port 0: charged A1",
+        "A0: delivered task 20"
+      ],
+      "robots": [
+        {
+          "id": "A0",
+          "fleet": "A",
+          "node": 1,
+          "battery": 6,
+          "cargo": null
+        },
+        {
+          "id": "A1",
+          "fleet": "A",
+          "node": 5,
+          "battery": 9,
+          "cargo": 18
+        },
+        {
+          "id": "A2",
+          "fleet": "A",
+          "node": 6,
+          "battery": 3,
+          "cargo": null
+        },
+        {
+          "id": "B0",
+          "fleet": "B",
+          "node": 5,
+          "battery": 9,
+          "cargo": null
+        },
+        {
+          "id": "B1",
+          "fleet": "B",
+          "node": 1,
+          "battery": 7,
+          "cargo": null
+        },
+        {
+          "id": "B2",
+          "fleet": "B",
+          "node": 5,
+          "battery": 5,
+          "cargo": null
+        }
+      ],
+      "reservations": [
+        {
+          "time": 49,
+          "port": 1,
+          "robot": "A2"
+        }
+      ],
+      "tasks": [
+        {
+          "id": 0,
+          "fleet": "B",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 17,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 1,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 4,
+          "deadline": 16,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 2,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 9,
+          "deadline": 18,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 3,
+          "fleet": "A",
+          "pickup": 6,
+          "drop": 5,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 4,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 0,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 5,
+          "fleet": "B",
+          "pickup": 7,
+          "drop": 5,
+          "deadline": 26,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 6,
+          "fleet": "A",
+          "pickup": 9,
+          "drop": 3,
+          "deadline": 28,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 7,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 27,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 8,
+          "fleet": "B",
+          "pickup": 5,
+          "drop": 8,
+          "deadline": 33,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 9,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 4,
+          "deadline": 28,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 10,
+          "fleet": "B",
+          "pickup": 3,
+          "drop": 2,
+          "deadline": 32,
+          "value": 10,
+          "status": "missed"
+        },
+        {
+          "id": 11,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 11,
+          "deadline": 34,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 12,
+          "fleet": "A",
+          "pickup": 3,
+          "drop": 11,
+          "deadline": 44,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 13,
+          "fleet": "B",
+          "pickup": 9,
+          "drop": 1,
+          "deadline": 48,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 14,
+          "fleet": "A",
+          "pickup": 0,
+          "drop": 4,
+          "deadline": 44,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 15,
+          "fleet": "B",
+          "pickup": 6,
+          "drop": 0,
+          "deadline": 45,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 16,
+          "fleet": "A",
+          "pickup": 9,
+          "drop": 10,
+          "deadline": 49,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 17,
+          "fleet": "A",
+          "pickup": 1,
+          "drop": 10,
+          "deadline": 49,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 18,
+          "fleet": "A",
+          "pickup": 0,
+          "drop": 3,
+          "deadline": 49,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 19,
+          "fleet": "A",
+          "pickup": 10,
+          "drop": 0,
+          "deadline": 49,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 20,
+          "fleet": "A",
+          "pickup": 4,
+          "drop": 1,
+          "deadline": 49,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 21,
+          "fleet": "B",
+          "pickup": 4,
+          "drop": 5,
+          "deadline": 49,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 22,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 49,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 23,
+          "fleet": "A",
+          "pickup": 11,
+          "drop": 7,
+          "deadline": 49,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 24,
+          "fleet": "A",
+          "pickup": 0,
+          "drop": 10,
+          "deadline": 49,
+          "value": 10,
+          "status": "pending"
+        },
+        {
+          "id": 25,
+          "fleet": "B",
+          "pickup": 9,
+          "drop": 7,
+          "deadline": 49,
+          "value": 10,
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "t": 49,
+      "actions": {
+        "A0": [
+          "wait",
+          null
+        ],
+        "A1": [
+          "move",
+          6
+        ],
+        "A2": [
+          "charge",
+          1
+        ],
+        "B0": [
+          "wait",
+          null
+        ],
+        "B1": [
+          "wait",
+          null
+        ],
+        "B2": [
+          "charge",
+          0
+        ]
+      },
+      "events": [
+        "port 0: charged B2",
+        "port 1: charged A2"
+      ],
+      "robots": [
+        {
+          "id": "A0",
+          "fleet": "A",
+          "node": 1,
+          "battery": 6,
+          "cargo": null
+        },
+        {
+          "id": "A1",
+          "fleet": "A",
+          "node": 6,
+          "battery": 8,
+          "cargo": null
+        },
+        {
+          "id": "A2",
+          "fleet": "A",
+          "node": 6,
+          "battery": 8,
+          "cargo": null
+        },
+        {
+          "id": "B0",
+          "fleet": "B",
+          "node": 5,
+          "battery": 9,
+          "cargo": null
+        },
+        {
+          "id": "B1",
+          "fleet": "B",
+          "node": 1,
+          "battery": 7,
+          "cargo": null
+        },
+        {
+          "id": "B2",
+          "fleet": "B",
+          "node": 5,
+          "battery": 10,
+          "cargo": null
+        }
+      ],
+      "reservations": [],
+      "tasks": [
+        {
+          "id": 0,
+          "fleet": "B",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 17,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 1,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 4,
+          "deadline": 16,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 2,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 9,
+          "deadline": 18,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 3,
+          "fleet": "A",
+          "pickup": 6,
+          "drop": 5,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 4,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 0,
+          "deadline": 22,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 5,
+          "fleet": "B",
+          "pickup": 7,
+          "drop": 5,
+          "deadline": 26,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 6,
+          "fleet": "A",
+          "pickup": 9,
+          "drop": 3,
+          "deadline": 28,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 7,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 27,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 8,
+          "fleet": "B",
+          "pickup": 5,
+          "drop": 8,
+          "deadline": 33,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 9,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 4,
+          "deadline": 28,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 10,
+          "fleet": "B",
+          "pickup": 3,
+          "drop": 2,
+          "deadline": 32,
+          "value": 10,
+          "status": "missed"
+        },
+        {
+          "id": 11,
+          "fleet": "B",
+          "pickup": 2,
+          "drop": 11,
+          "deadline": 34,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 12,
+          "fleet": "A",
+          "pickup": 3,
+          "drop": 11,
+          "deadline": 44,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 13,
+          "fleet": "B",
+          "pickup": 9,
+          "drop": 1,
+          "deadline": 48,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 14,
+          "fleet": "A",
+          "pickup": 0,
+          "drop": 4,
+          "deadline": 44,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 15,
+          "fleet": "B",
+          "pickup": 6,
+          "drop": 0,
+          "deadline": 45,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 16,
+          "fleet": "A",
+          "pickup": 9,
+          "drop": 10,
+          "deadline": 49,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 17,
+          "fleet": "A",
+          "pickup": 1,
+          "drop": 10,
+          "deadline": 49,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 18,
+          "fleet": "A",
+          "pickup": 0,
+          "drop": 3,
+          "deadline": 49,
+          "value": 10,
+          "status": "missed"
+        },
+        {
+          "id": 19,
+          "fleet": "A",
+          "pickup": 10,
+          "drop": 0,
+          "deadline": 49,
+          "value": 10,
+          "status": "missed"
+        },
+        {
+          "id": 20,
+          "fleet": "A",
+          "pickup": 4,
+          "drop": 1,
+          "deadline": 49,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 21,
+          "fleet": "B",
+          "pickup": 4,
+          "drop": 5,
+          "deadline": 49,
+          "value": 10,
+          "status": "completed"
+        },
+        {
+          "id": 22,
+          "fleet": "A",
+          "pickup": 8,
+          "drop": 7,
+          "deadline": 49,
+          "value": 10,
+          "status": "missed"
+        },
+        {
+          "id": 23,
+          "fleet": "A",
+          "pickup": 11,
+          "drop": 7,
+          "deadline": 49,
+          "value": 10,
+          "status": "missed"
+        },
+        {
+          "id": 24,
+          "fleet": "A",
+          "pickup": 0,
+          "drop": 10,
+          "deadline": 49,
+          "value": 10,
+          "status": "missed"
+        },
+        {
+          "id": 25,
+          "fleet": "B",
+          "pickup": 9,
+          "drop": 7,
+          "deadline": 49,
+          "value": 10,
+          "status": "missed"
+        },
+        {
+          "id": 26,
+          "fleet": "A",
+          "pickup": 10,
+          "drop": 6,
+          "deadline": 49,
+          "value": 10,
+          "status": "missed"
+        }
+      ]
+    }
+  ]
+}
