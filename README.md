@@ -3,15 +3,23 @@
 Runnable Workshop 1 prototype for Joyce Huang's 6.S974 Fall 2026 wargame.
 Python 3.10+; no third-party packages, downloads, or API keys required.
 
+## Figures
+
+Slide-ready PNG and editable SVG figures are in `workshop1/figures/`.
+Regenerate them from `examples/runs.csv` with `python tools/make_figures.py`
+(requires matplotlib). Running the simulator and HTML viewer still requires
+only Python's standard library.
+
 ## Quick start
 
-Unzip the archive and open a terminal inside `warehouse-wargame`.
+Open a terminal inside the `warehouse-wargame` project folder.
 On Windows, use `py` instead of `python` if needed.
 
 ```sh
 python -m warehouse demo --seed 0
 python -m warehouse demo --seed 0 --attacker A --release
 python -m warehouse experiment --seeds 30
+python -m warehouse visualize --runs examples/runs.csv
 python -m unittest discover -s tests -v
 ```
 
@@ -20,6 +28,37 @@ The demo prints deliveries and charger events and writes a complete JSON trace
 `results/runs.csv`, `results/summary.md`, and `results/metadata.json`.
 Committed `examples/` files show a reproducible run and the 30-seed comparison.
 Run `python -m warehouse demo --help` for policy, layout, and output options.
+
+## Visualization
+
+On Windows, double-click `view.cmd` in the project folder. It generates the
+viewer and opens it in your default browser. Alternatively run
+`python -m warehouse visualize --runs examples/runs.csv --open`.
+
+Run `python -m warehouse visualize --runs examples/runs.csv`, then open
+`results/viewer.html` in a browser. The viewer is a self-contained offline HTML
+file with no installation or web server required. It includes a playable 3-by-4
+warehouse replay, a turn slider, robot batteries and actions, future charger
+reservations, turn events, and task progress. Fleet colors distinguish robots
+even when several share a node. The replay is an observer view of both fleets;
+it does not change the information available to either controller.
+
+The experiment charts show task value, the lower fleet completion rate, and
+wasted reservations, with descriptive 95% intervals across seeds. The paired
+attack table uses same-seed honest baselines under the same defense, as in
+`summary.md`. The replay and experiment charts are separate evidence: a single
+recorded game is not the aggregate experiment.
+
+To visualize new runs:
+
+```sh
+python -m warehouse demo --seed 0 --attacker A --release --out results/demo.json
+python -m warehouse experiment --seeds 30 --out results
+python -m warehouse visualize --trace results/demo.json --runs results/runs.csv
+```
+
+Omit `--runs` for a replay alone. Use `--out` to choose the HTML output path.
+Regenerate the viewer after changing inputs; the HTML embeds a snapshot of them.
 
 ## Model and sequence of play
 
@@ -106,6 +145,7 @@ be profitable. The prototype deliberately reports negative effects too.
 - `warehouse/model.py`: state, observations, reservation arbitration, transitions, invariants.
 - `warehouse/policies.py`: decentralized policies using only filtered observations.
 - `warehouse/__main__.py`: CLI, trace export, matched-seed experiment/report generation.
+- `warehouse/visualization.py` and `warehouse/viewer.html`: offline replay and experiment viewer.
 - `tests/test_game.py`: deterministic behavior, privacy, capacity, reservation limits,
   deadline semantics, battery bounds, attack budgets, and scenario integration.
 - `examples/`: generated evidence, not manually invented results.
@@ -122,8 +162,7 @@ outages, or optimal scheduling is claimed in this prototype.
 
 ## Git and GitHub
 
-The ZIP includes an initialized local Git repository and initial commit.
-There is no remote configured. To publish using GitHub CLI after logging in:
+To publish a local checkout using GitHub CLI after logging in:
 
 ```sh
 gh repo create warehouse-wargame --private --source=. --remote=origin --push
@@ -142,4 +181,4 @@ No license has been chosen; add one if you want to grant reuse rights.
 
 This implementation follows the supplied Deliverable 1 proposal and Workshop 1
 prototype requirements. It is a simplified academic testbed, not production
-robot-control software. The written report and slides are separate deliverables.
+robot-control software.

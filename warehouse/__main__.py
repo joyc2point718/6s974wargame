@@ -10,7 +10,7 @@ from .policies import POLICIES
 
 def save_json(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(value, indent=2)+'\n')
+    path.write_text(json.dumps(value, indent=2)+'\n', encoding='utf-8')
 
 
 def main():
@@ -28,7 +28,23 @@ def main():
     exp.add_argument('--seeds', type=int, default=30)
     exp.add_argument('--start-seed', type=int, default=0)
     exp.add_argument('--out', type=Path, default=Path('results'))
+    viz = sub.add_parser('visualize', help='build an offline HTML replay and experiment charts')
+    viz.add_argument('--trace', type=Path, default=Path('examples/demo.json'))
+    viz.add_argument('--runs', type=Path, help='optional experiment runs.csv')
+    viz.add_argument('--out', type=Path, default=Path('results/viewer.html'))
+    viz.add_argument('--open', action='store_true', help='open the generated file in your default browser')
     args = parser.parse_args()
+    if args.command == 'visualize':
+        from .visualization import write_visualization
+        try:
+            path = write_visualization(args.trace, args.runs, args.out)
+        except (OSError, ValueError) as error:
+            parser.error(str(error))
+        print(f'Open in your browser: {path.resolve()}')
+        if args.open:
+            import webbrowser
+            webbrowser.open(path.resolve().as_uri())
+        return
     if args.command=='demo':
         game = Game(args.seed,Config(release_missed=args.release,layout=args.layout))
         result = game.run((args.policy_a,args.policy_b),attacker=args.attacker)
@@ -91,7 +107,7 @@ def main():
             gains.append(attacked[f'{attacker}_payoff']-honest[f'{attacker}_payoff'])
             losses.append(10*(honest[f'{victim}_completed']-attacked[f'{victim}_completed']))
         summary.append(f'| {label} | {estimate(gains)} | {estimate(losses)} |')
-    (args.out/'summary.md').write_text('\n'.join(summary)+'\n')
+    (args.out/'summary.md').write_text('\n'.join(summary)+'\n', encoding='utf-8')
     save_json(args.out/'metadata.json',dict(seeds=args.seeds,start_seed=args.start_seed,
         config=Config().__dict__,scenario_names=[s[0] for s in scenarios]))
     print('\n'.join(summary))
