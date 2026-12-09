@@ -2,7 +2,11 @@
 from .model import distance, next_node
 
 POLICIES = ('threshold', 'early', 'reserve', 'slack_first', 'reservation_aware')
-ATTACK_POLICIES = ('blind_hoard', 'targeted_hoard')
+# Retained only to reproduce earlier experiments. They make accepted fake
+# reservations operationally binding and therefore routinely self-harm.
+DEPRECATED_ATTACK_POLICIES = ('blind_hoard', 'targeted_hoard')
+ACTIVE_ATTACK_POLICIES = ('opportunistic_hoard', 'reservation_snipe')
+ATTACK_POLICIES = DEPRECATED_ATTACK_POLICIES + ACTIVE_ATTACK_POLICIES
 DEFENSE_POLICIES = ('absent_first', 'reputation_first')
 
 
@@ -39,7 +43,7 @@ def reservation_aware_choice(obs, node, reachable, bookings):
     return min(choices)
 
 
-def attack_request(obs, actions, fleet, attack_policy='blind_hoard'):
+def attack_request(obs, actions, fleet, attack_policy='reservation_snipe', opponent_requests=()):
     """Return one deliberately unused next-turn reservation request, if possible.
 
     Attack policies use only the attacking fleet's filtered observation plus its
@@ -62,6 +66,33 @@ def attack_request(obs, actions, fleet, attack_policy='blind_hoard'):
     # because existing reservations keep priority, so strongly avoid it. Choose
     # a robot far from the target to reduce accidental use of the fake booking.
     booked = {(b['time'], b['port']): b['robot'] for b in obs['reservations']}
+    if attack_policy in ('opportunistic_hoard', 'reservation_snipe'):
+        # A decoy must not redirect or drain a task-serving robot. Restrict it to
+        # an idle, high-battery robot, and only attack when a public opponent is
+        # already at an available target port.
+        idle = [r for r in candidates if actions.get(r['id']) == ('wait', None)
+                and r['cargo'] is None and r['battery'] >= obs['capacity'] / 2]
+        if not idle:
+            return None
+        robot = max(idle, key=lambda r: (r['battery'], r['id']))
+        if attack_policy == 'reservation_snipe':
+            # The attacker sees an incoming opponent booking request and races a
+            # forged decoy through a priority reservation API. Existing bookings
+            # still retain priority and therefore cannot be sniped.
+            targets = [(target_slot, port, rid) for rid, port, target_slot in opponent_requests
+                       if not rid.startswith(fleet) and (target_slot, port) not in booked]
+            if not targets:
+                return None
+            target_slot, port, _ = min(targets, key=lambda item: (item[0], item[1], item[2]))
+            return robot['id'], port, target_slot
+        targets = [(sum(not rid.startswith(fleet) for rid in obs['occupants'][port]), port)
+                   for port in range(2) if (slot, port) not in booked]
+        if not targets:
+            return None
+        count, port = max(targets, key=lambda item: (item[0], -item[1]))
+        if not count:
+            return None
+        return robot['id'], port, slot
     scores = []
     for port, node in enumerate(obs['ports']):
         opponent_occupants = sum(not rid.startswith(fleet) for rid in obs['occupants'][port])
@@ -72,13 +103,17 @@ def attack_request(obs, actions, fleet, attack_policy='blind_hoard'):
     return robot['id'], port, slot
 
 
-def decide(obs, policy='threshold', charging_intent=None):
+def decide(obs, policy='threshold', charging_intent=None, ignore_reservations=None):
     if policy not in POLICIES:
         raise ValueError(f'unknown policy: {policy}')
     actions, requests = {}, []
     tasks = {j['id']:j for j in obs['tasks']}
     assigned = {r['cargo'] for r in obs['robots'] if r['cargo'] is not None}
-    bookings = {(b['time'],b['port']):b['robot'] for b in obs['reservations']}
+    ignored = set(ignore_reservations or ())
+    # Decoys remain scheduler-visible to the opponent but are not constraints in
+    # their owner's internal planner, including other robots in that fleet.
+    bookings = {(b['time'],b['port']):b['robot'] for b in obs['reservations']
+                if (b['time'], b['port'], b['robot']) not in ignored}
     for r in obs['robots']:
         rid, node, battery = r['id'],r['node'],r['battery']
         job = tasks.get(r['cargo'])
@@ -90,7 +125,9 @@ def decide(obs, policy='threshold', charging_intent=None):
                 distance(node,job['pickup'])+distance(job['pickup'],job['drop'])+2)
             cost += min(distance(job['drop'],p) for p in obs['ports'])
         threshold = .5 if policy == 'early' else .3
-        own = [b for b in obs['reservations'] if b['robot']==rid and b['time']>=obs['t'] and distance(node,obs['ports'][b['port']])<=battery]
+        own = [b for b in obs['reservations'] if b['robot']==rid and b['time']>=obs['t']
+               and (b['time'], b['port'], rid) not in ignored
+               and distance(node,obs['ports'][b['port']])<=battery]
         need_charge = bool(own) or battery < obs['capacity']*threshold or (job is not None and battery < cost)
         reachable = [(distance(node,n),p) for p,n in enumerate(obs['ports']) if distance(node,n)<=battery]
         if need_charge and reachable and battery < obs['capacity']:

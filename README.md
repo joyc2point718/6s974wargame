@@ -18,7 +18,8 @@ On Windows, use `py` instead of `python` if needed.
 ```sh
 python -m warehouse demo --seed 0
 python -m warehouse demo --seed 0 --attacker A --release
-python -m warehouse demo --seed 0 --policy-a slack_first --attacker A --attack-policy targeted_hoard
+python -m warehouse demo --seed 0 --policy-a slack_first --attacker A --attack-policy reservation_snipe
+python -m warehouse demo --seed 0 --attacker A --attack-policy reservation_snipe
 python -m warehouse demo --seed 0 --attacker A --release-tokens 5
 python -m warehouse demo --seed 0 --attacker A --release-tokens 5 --defense-policy reputation_first
 python -m warehouse experiment --seeds 30
@@ -39,7 +40,7 @@ Run `python -m warehouse demo --help` for policy, layout, and output options.
 `matchups` evaluates every Player 1 × Player 2 gameplay-policy pair on the
 same seeds. It writes raw game rows to `results/matchups/runs.csv` and mean/95%
 interval summaries to `results/matchups/matrix.csv`. The seven conditions are:
-honest play, then each of the two attack policies with no defense,
+honest play, then each active attack policy with no defense,
 `absent_first`, and `reputation_first` token defense. Player 1 is the attacker
 in attack conditions. Run `tools/make_matchup_figures.py` after a matchup run to
 produce seven figures, each with Player 1 payoff, Player 2 payoff, and total
@@ -134,25 +135,33 @@ These choices should be varied before treating results as substantive evidence.
   robots receive reachable free future slots first. It does not see future
   arrivals. It is **not** an ILP, optimal scheduler, or upper bound, and its
   information advantage confounds a pure coordination comparison.
-- Attack gameplay and reservation abuse are separate choices. Any of the five
-  gameplay policies can be combined with either attack policy, yielding ten
-  attacker types. Both attacks replace one eligible robot's booking request with
-  a next-turn request without changing its travel action, up to five attempts per
-  game. An attempt counts even if rejected.
-  - `blind_hoard`: chooses the first eligible attacker robot and alternates ports.
-  - `targeted_hoard`: uses public port occupants to target the visibly most
-    contested *unbooked* next-turn port, and chooses an eligible robot far from
-    that port to reduce accidental use of its fake booking.
-  Both are bounded manipulations rather than optimized attackers; fake bookings
-  can still disrupt the attacker's own routes.
+- Attack gameplay and reservation abuse are separate choices. The two active
+  attack policies combine with five gameplay policies for ten recommended
+  attacker types. Active attacks have a five-attempt budget per game; an attempt
+  counts even if rejected.
+  - `opportunistic_hoard`: creates a scheduler-visible decoy only with an idle,
+    high-battery robot when an opponent is visibly at an unbooked port. Decoys do
+    not redirect the attacker's controller or consume its two genuine booking
+    slots; they remain blocked to the opponent but are releasable to the
+    attacker's own fleet. They still consume attack budget.
+  - `reservation_snipe`: when an opponent submits a new booking request, races a
+    priority decoy into that unbooked slot. It uses the same idle high-battery
+    decoy safeguards, but models a reservation-API priority flaw rather than a
+    normal simultaneous booking race.
+  `blind_hoard` and `targeted_hoard` are **deprecated** legacy policies retained
+  only to reproduce prior experiments. Their accepted fake bookings can redirect
+  the attacker and make it self-harming. They remain explicit CLI choices but
+  issue a deprecation warning and are excluded from default matchup runs.
 - Unlimited defense (`--release`): instantly release every missed current slot to
   a waiting requester.
 - Token defense (`--release-tokens N`): a central defender has `N` non-replenishing
-  release tokens per game. At each turn it can protect current public bookings.
-  A token is spent on assignment, even if its owner arrives. A protected no-show
-  releases the port to a waiting requester; an unprotected no-show blocks it.
-  Tokens and unlimited release are mutually exclusive. The defender sees no hidden
-  batteries, tasks, or same-turn fleet actions.
+  release tokens per game and is aligned with Player 2 / Fleet B by default
+  (`--defender` can switch the aligned fleet). At each turn it can protect an
+  opponent-owned current booking only when its own robot has chosen to charge at
+  that port. A token is spent on assignment, even if the owner arrives. A
+  protected no-show releases the port to that waiting requester; an unprotected
+  no-show blocks it. Tokens and unlimited release are mutually exclusive. The
+  defender sees no hidden opponent batteries, tasks, or actions.
   - `absent_first` (default): prioritizes a reserver visibly absent from its
     public port, then visible congestion and prior no-shows.
   - `reputation_first`: prioritizes robots with the most publicly observed prior

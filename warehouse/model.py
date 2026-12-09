@@ -2,6 +2,7 @@
 from dataclasses import dataclass, asdict
 from collections import defaultdict
 import random
+import warnings
 
 
 @dataclass(frozen=True)
@@ -60,12 +61,12 @@ class Game:
             node=(i * 4 if f == 'A' else i * 4 + 3),
             battery=initial.randint(min(10, self.cfg.capacity), self.cfg.capacity), cargo=None)
             for f in ('A', 'B') for i in range(3)}
-        self.tasks, self.bookings, self.queue = {}, {}, {}
+        self.tasks, self.bookings, self.decoys, self.queue = {}, {}, {}, {}
         self.stats = {f: dict(arrived=0, completed=0, missed=0, energy=0,
             wait=0, attacks=0) for f in ('A', 'B')}
         self.wasted = self.charged = self.no_shows = 0
         self.defense = dict(tokens_remaining=self.cfg.release_tokens, allocated=0,
-            interventions=0, protected_slots=set(), reservation_history={})
+            interventions=0, protected_slots={}, reservation_history={})
         self.trace = []
         self.t = 0
 
@@ -81,9 +82,16 @@ class Game:
     def reserve(self, requests):
         """One request per robot per turn, max two future slots, five-step window."""
         requests = list(requests)
-        self.tie.shuffle(requests)
+        priority = [request for request in requests if len(request) == 4 and request[3] == 'priority_decoy']
+        ordinary = [request for request in requests if request not in priority]
+        self.tie.shuffle(ordinary)
+        requests = priority + ordinary
         seen = set()
-        for rid, port, slot in requests:
+        for request in requests:
+            if len(request) not in (3, 4):
+                continue
+            rid, port, slot = request[:3]
+            decoy = len(request) == 4 and request[3] in ('decoy', 'priority_decoy')
             if rid in seen:
                 continue
             seen.add(rid)
@@ -91,17 +99,25 @@ class Game:
                 continue
             if not self.t < slot <= min(self.t + 5, self.cfg.horizon - 1):
                 continue
-            held = [t for (t,p), owner in self.bookings.items() if owner == rid and t > self.t]
+            held = [t for (t,p), owner in self.bookings.items()
+                    if owner == rid and t > self.t and (t,p) not in self.decoys]
             if len(held) >= 2 or slot in held:
                 continue
-            self.bookings.setdefault((slot, port), rid)
+            key = (slot, port)
+            if key not in self.bookings:
+                self.bookings[key] = rid
+                if decoy:
+                    self.decoys[key] = rid
 
-    def allocate_release_tokens(self, defense_policy='absent_first'):
+    def allocate_release_tokens(self, defense_policy='absent_first', defender=None,
+                                defender_actions=None):
         """Guard current public bookings with a finite, non-replenishing budget.
 
-        The defender can see reservations and which robots occupy each public port,
-        but not batteries, tasks, or the actions selected for this turn. A token
-        is spent when assigned, whether or not a no-show occurs.
+        An aligned defender sees public reservations/port occupants and its own
+        selected actions, but not opponent batteries, tasks, or actions. It spends
+        a token only when an opponent owns the slot and one of its robots is
+        charging at that port, so an intervention can benefit its own fleet.
+        Passing ``defender=None`` retains a neutral allocator for direct use.
         """
         from .policies import DEFENSE_POLICIES
         if defense_policy not in DEFENSE_POLICIES:
@@ -110,9 +126,19 @@ class Game:
             return []
         occupants = {p: {r['id'] for r in self.robots.values() if r['node'] == node}
                      for p, node in enumerate(self.ports)}
+        charging_ports = set()
+        if defender is not None and defender_actions is not None:
+            for rid, action in defender_actions.items():
+                if (action[0] == 'charge' and action[1] in range(2) and rid in self.robots
+                        and self.robots[rid]['fleet'] == defender
+                        and self.robots[rid]['node'] == self.ports[action[1]]):
+                    charging_ports.add(action[1])
         candidates = []
         for (slot, port), owner in self.bookings.items():
             if slot != self.t:
+                continue
+            if defender is not None and (owner.startswith(defender) or
+                                         (defender_actions is not None and port not in charging_ports)):
                 continue
             history = self.defense['reservation_history'].get(owner,
                 dict(bookings=0, no_shows=0))
@@ -130,7 +156,7 @@ class Game:
         protected = []
         for _, port, owner in candidates[:self.defense['tokens_remaining']]:
             key = (self.t, port)
-            self.defense['protected_slots'].add(key)
+            self.defense['protected_slots'][key] = defender
             self.defense['tokens_remaining'] -= 1
             self.defense['allocated'] += 1
             protected.append((port, owner))
@@ -151,6 +177,9 @@ class Game:
             owner = self.bookings.get((self.t,p))
             eligible = [r for r,q in requests.items() if q==p]
             winner = None
+            decoy_fleet = None
+            if (self.t, p) in self.decoys:
+                decoy_fleet = self.robots[self.decoys[(self.t, p)]]['fleet']
             if owner is not None:
                 history = self.defense['reservation_history'].setdefault(owner,
                     dict(bookings=0, no_shows=0))
@@ -165,12 +194,24 @@ class Game:
                 if protected:
                     self.defense['interventions'] += 1
                     events.append(f'port {p}: release token used')
-                if not (self.cfg.release_missed or protected):
+                same_fleet_requester = any(self.robots[r]['fleet'] == decoy_fleet for r in eligible)
+                if not (self.cfg.release_missed or protected or same_fleet_requester):
                     self.wasted += 1
-            protected = (self.t, p) in self.defense['protected_slots']
-            if winner is None and (owner is None or self.cfg.release_missed or protected) and eligible:
-                earliest = min(self.queue[r][0] for r in eligible)
-                winner = self.tie.choice(sorted(r for r in eligible if self.queue[r][0]==earliest))
+            protected_defender = self.defense['protected_slots'].get((self.t, p))
+            protected = protected_defender is not None or (self.t, p) in self.defense['protected_slots']
+            contenders = []
+            if owner is None or self.cfg.release_missed:
+                contenders = eligible
+            elif protected:
+                contenders = [r for r in eligible if self.robots[r]['fleet'] == protected_defender]
+                contenders = contenders or eligible
+            elif decoy_fleet is not None:
+                # A decoy is a selective reservation-system exploit: it blocks
+                # the opponent but its owner's fleet can reclaim the port.
+                contenders = [r for r in eligible if self.robots[r]['fleet'] == decoy_fleet]
+            if winner is None and contenders:
+                earliest = min(self.queue[r][0] for r in contenders)
+                winner = self.tie.choice(sorted(r for r in contenders if self.queue[r][0]==earliest))
             if winner:
                 winners.add(winner)
                 self.charged += 1
@@ -212,15 +253,17 @@ class Game:
                     if r['cargo']==j['id']:
                         r['cargo'] = None
         self.bookings = {k:r for k,r in self.bookings.items() if k[0]>self.t}
+        self.decoys = {k:r for k,r in self.decoys.items() if k in self.bookings}
         self.trace.append(dict(t=self.t, actions=actions, events=events,
             robots=[dict(r) for r in self.robots.values()],
-            reservations=[dict(time=t,port=p,robot=r) for (t,p),r in sorted(self.bookings.items())],
+            reservations=[dict(time=t,port=p,robot=r,decoy=(t,p) in self.decoys)
+                for (t,p),r in sorted(self.bookings.items())],
             tasks=[dict(j) for j in self.tasks.values()],
             defense=dict(tokens_remaining=self.defense['tokens_remaining'],
                 allocated=self.defense['allocated'], interventions=self.defense['interventions'],
                 protected_slots=[dict(time=slot, port=port)
                     for slot,port in sorted(self.defense['protected_slots']) if slot > self.t])))
-        self.defense['protected_slots'] = {key for key in self.defense['protected_slots']
+        self.defense['protected_slots'] = {key: owner for key, owner in self.defense['protected_slots'].items()
                                            if key[0] > self.t}
         self.check_invariants()
 
@@ -229,14 +272,21 @@ class Game:
         cargo = [r['cargo'] for r in self.robots.values() if r['cargo'] is not None]
         assert len(cargo)==len(set(cargo))
         for rid in self.robots:
-            held = [t for (t,p),r in self.bookings.items() if r==rid]
+            held = [t for (t,p),r in self.bookings.items() if r==rid and (t,p) not in self.decoys]
             assert len(held)<=2 and len(held)==len(set(held))
+        assert all(self.bookings.get(key) == owner for key,owner in self.decoys.items())
         for s in self.stats.values():
             assert s['completed'] + s['missed'] <= s['arrived']
 
     def run(self, policies=('threshold','threshold'), attacker=None, coordinated=False,
-            attack_policy='blind_hoard', defense_policy='absent_first'):
-        from .policies import decide, attack_request
+            attack_policy='reservation_snipe', defense_policy='absent_first', defender='B'):
+        from .policies import DEPRECATED_ATTACK_POLICIES, decide, attack_request
+        if defender not in (None, 'A', 'B'):
+            raise ValueError('defender must be A, B, or None')
+        if attacker is not None and attack_policy in DEPRECATED_ATTACK_POLICIES:
+            warnings.warn(f'{attack_policy} is deprecated because it is self-harming; '
+                'use opportunistic_hoard or reservation_snipe instead', DeprecationWarning,
+                stacklevel=2)
         for t in range(self.cfg.horizon):
             self.t = t
             for j in self.schedule[t]:
@@ -244,19 +294,32 @@ class Game:
                 self.stats[j['fleet']]['arrived'] += 1
             actions, reservations = {}, []
             charging_intent = set()
+            attack_observation = attack_actions = None
             # Both fleets decide from pre-action observations.
             for f, policy in zip(('A','B'), policies):
                 observation = self.observe(f)
-                a,b = decide(observation, policy, charging_intent)
+                ignored = {(slot, port, robot) for (slot, port), robot in self.decoys.items()
+                           if robot.startswith(f) and slot >= self.t}
+                a,b = decide(observation, policy, charging_intent, ignored)
                 if f == attacker:
-                    remaining = self.cfg.attack_budget - self.stats[f]['attacks']
-                    request = attack_request(observation, a, f, attack_policy)
-                    if remaining > 0 and request is not None:
-                        b = [req for req in b if req[0] != request[0]]
-                        b.append(request)
-                        self.stats[f]['attacks'] += 1
+                    attack_observation, attack_actions = observation, a
                 actions.update(a)
                 reservations.extend(b)
+            if attacker is not None:
+                remaining = self.cfg.attack_budget - self.stats[attacker]['attacks']
+                opponent_requests = [request for request in reservations
+                                     if not request[0].startswith(attacker)]
+                request = attack_request(attack_observation, attack_actions, attacker,
+                    attack_policy, opponent_requests) if remaining > 0 else None
+                if request is not None:
+                    reservations = [entry for entry in reservations if entry[0] != request[0]]
+                    if attack_policy == 'opportunistic_hoard':
+                        reservations.append((*request, 'decoy'))
+                    elif attack_policy == 'reservation_snipe':
+                        reservations.append((*request, 'priority_decoy'))
+                    else:
+                        reservations.append(request)
+                    self.stats[attacker]['attacks'] += 1
             if coordinated:
                 # Neutral joint heuristic sees both batteries and allocates free future
                 # slots in lowest-battery order, without access to future arrivals.
@@ -280,7 +343,9 @@ class Game:
                         reservations.append((r['id'],p,slot))
                         actions[r['id']] = ('charge',p) if r['node']==self.ports[p] else ('move',next_node(r['node'],self.ports[p]))
             self.reserve(reservations)
-            self.allocate_release_tokens(defense_policy)
+            defender_actions = {rid: action for rid, action in actions.items()
+                                if defender is not None and self.robots[rid]['fleet'] == defender}
+            self.allocate_release_tokens(defense_policy, defender, defender_actions)
             self.transition(actions)
         result = dict(seed=self.seed, config=asdict(self.cfg), fleets={}, wasted_slots=self.wasted,
             no_shows=self.no_shows, charged_slots=self.charged,
@@ -288,6 +353,7 @@ class Game:
                 tokens_remaining=self.defense['tokens_remaining'],
                 tokens_allocated=self.defense['allocated'],
                 interventions=self.defense['interventions'], policy=defense_policy,
+                aligned_to=defender,
                 reservation_history=self.defense['reservation_history']))
         for f,s in self.stats.items():
             result['fleets'][f] = dict(s, payoff=10*s['completed']-5*s['missed']-.1*s['energy'],

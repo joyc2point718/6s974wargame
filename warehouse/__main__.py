@@ -23,22 +23,26 @@ def main():
     demo.add_argument('--policy-a', choices=POLICIES, default='reserve')
     demo.add_argument('--policy-b', choices=POLICIES, default='threshold')
     demo.add_argument('--attacker', choices=('A','B'))
-    demo.add_argument('--attack-policy', choices=ATTACK_POLICIES, default='blind_hoard')
+    demo.add_argument('--attack-policy', choices=ATTACK_POLICIES, default='reservation_snipe',
+        help='reservation_snipe and opportunistic_hoard are active; blind/targeted hoard are deprecated')
     defense = demo.add_mutually_exclusive_group()
     defense.add_argument('--release', action='store_true', help='release every missed reservation')
     defense.add_argument('--release-tokens', type=int, default=0,
         help='finite defender tokens for releasing protected missed reservations')
     demo.add_argument('--defense-policy', choices=DEFENSE_POLICIES, default='absent_first')
+    demo.add_argument('--defender', choices=('A', 'B'), default='B',
+        help='fleet aligned with finite token defense')
     demo.add_argument('--layout', choices=('distributed','central'), default='distributed')
     demo.add_argument('--out', type=Path, default=Path('results/demo.json'))
     exp = sub.add_parser('experiment', help='matched-seed policy, attack, defense, layout comparison')
     exp.add_argument('--seeds', type=int, default=30)
     exp.add_argument('--start-seed', type=int, default=0)
     exp.add_argument('--out', type=Path, default=Path('results'))
-    exp.add_argument('--attack-policy', choices=ATTACK_POLICIES, default='blind_hoard',
+    exp.add_argument('--attack-policy', choices=ATTACK_POLICIES, default='reservation_snipe',
         help='reservation attack used in attack scenarios')
     exp.add_argument('--defense-policy', choices=DEFENSE_POLICIES, default='absent_first',
         help='token allocation policy used in defense scenarios')
+    exp.add_argument('--defender', choices=('A', 'B'), default='B')
     matchups = sub.add_parser('matchups', help='policy-pair payoff matrices across attack and defense conditions')
     matchups.add_argument('--seeds', type=int, default=30)
     matchups.add_argument('--start-seed', type=int, default=0)
@@ -57,9 +61,10 @@ def main():
     opponents.add_argument('--opponent-policies', nargs='+', choices=POLICIES,
         help='sample one of these policies uniformly for the non-learning fleet each game')
     learn.add_argument('--attacker', choices=('A', 'B'))
-    learn.add_argument('--attack-policy', choices=ATTACK_POLICIES, default='blind_hoard')
+    learn.add_argument('--attack-policy', choices=ATTACK_POLICIES, default='reservation_snipe')
     learn.add_argument('--release-tokens', type=int, default=0)
     learn.add_argument('--defense-policy', choices=DEFENSE_POLICIES, default='absent_first')
+    learn.add_argument('--defender', choices=('A', 'B'), default='B')
     learn.add_argument('--gamma', type=float, default=.07)
     learn.add_argument('--reward-min', type=float, default=-250)
     learn.add_argument('--reward-max', type=float, default=500)
@@ -87,12 +92,12 @@ def main():
             parser.error('--seeds must be at least 2 for uncertainty estimates')
         scenarios = [
             ('honest', 'No attacker or defender', None, None, 0, 'absent_first'),
-            ('blind_none', 'Blind hoard · no defense', 'blind_hoard', 'none', 0, 'absent_first'),
-            ('blind_absent', 'Blind hoard · absent-first defense', 'blind_hoard', 'absent_first', args.release_tokens, 'absent_first'),
-            ('blind_reputation', 'Blind hoard · reputation-first defense', 'blind_hoard', 'reputation_first', args.release_tokens, 'reputation_first'),
-            ('targeted_none', 'Targeted hoard · no defense', 'targeted_hoard', 'none', 0, 'absent_first'),
-            ('targeted_absent', 'Targeted hoard · absent-first defense', 'targeted_hoard', 'absent_first', args.release_tokens, 'absent_first'),
-            ('targeted_reputation', 'Targeted hoard · reputation-first defense', 'targeted_hoard', 'reputation_first', args.release_tokens, 'reputation_first')]
+            ('opportunistic_none', 'Opportunistic hoard · no defense', 'opportunistic_hoard', 'none', 0, 'absent_first'),
+            ('opportunistic_absent', 'Opportunistic hoard · absent-first defense', 'opportunistic_hoard', 'absent_first', args.release_tokens, 'absent_first'),
+            ('opportunistic_reputation', 'Opportunistic hoard · reputation-first defense', 'opportunistic_hoard', 'reputation_first', args.release_tokens, 'reputation_first'),
+            ('snipe_none', 'Reservation snipe · no defense', 'reservation_snipe', 'none', 0, 'absent_first'),
+            ('snipe_absent', 'Reservation snipe · absent-first defense', 'reservation_snipe', 'absent_first', args.release_tokens, 'absent_first'),
+            ('snipe_reputation', 'Reservation snipe · reputation-first defense', 'reservation_snipe', 'reputation_first', args.release_tokens, 'reputation_first')]
         rows = []
         for key, label, attack_policy, defense, tokens, defense_policy in scenarios:
             for seed in range(args.start_seed, args.start_seed + args.seeds):
@@ -100,7 +105,8 @@ def main():
                     for player_two in POLICIES:
                         result = Game(seed, Config(release_tokens=tokens)).run(
                             (player_one, player_two), attacker='A' if attack_policy else None,
-                            attack_policy=attack_policy or 'blind_hoard', defense_policy=defense_policy)
+                            attack_policy=attack_policy or 'reservation_snipe', defense_policy=defense_policy,
+                            defender='B')
                         a, b = result['fleets']['A'], result['fleets']['B']
                         rows.append(dict(scenario=key, condition=label, seed=seed,
                             player_one_policy=player_one, player_two_policy=player_two,
@@ -131,6 +137,7 @@ def main():
                 writer.writerows(values)
         save_json(args.out/'metadata.json', dict(seeds=args.seeds, start_seed=args.start_seed,
             attacker='A', release_tokens=args.release_tokens,
+            defender='B',
             scenarios=[dict(key=key, condition=label, attack_policy=attack or 'none',
                 defense_policy=defense) for key, label, attack, defense, _, _ in scenarios],
             policies=list(POLICIES)))
@@ -158,7 +165,8 @@ def main():
             opponent_policy = opponent_rng.choice(opponent_choices)
             policies = (policy, opponent_policy) if args.learner == 'A' else (opponent_policy, policy)
             result = Game(seed, config).run(policies, attacker=args.attacker,
-                attack_policy=args.attack_policy, defense_policy=args.defense_policy)
+                attack_policy=args.attack_policy, defense_policy=args.defense_policy,
+                defender=args.defender)
             payoff = result['fleets'][args.learner]['payoff']
             reward = normalize_reward(payoff, args.reward_min, args.reward_max)
             learner.update(policy, probability, reward)
@@ -173,7 +181,8 @@ def main():
             opponent_policy = opponent_rng.choice(opponent_choices)
             policies = (policy, opponent_policy) if args.learner == 'A' else (opponent_policy, policy)
             result = Game(seed, config).run(policies, attacker=args.attacker,
-                attack_policy=args.attack_policy, defense_policy=args.defense_policy)
+                attack_policy=args.attack_policy, defense_policy=args.defense_policy,
+                defender=args.defender)
             evaluation_rows.append(dict(episode=episode, seed=seed, policy=policy,
                 opponent_policy=opponent_policy,
                 frozen_probability=probability, payoff=result['fleets'][args.learner]['payoff'],
@@ -188,7 +197,7 @@ def main():
             opponent_policies=list(opponent_choices),
             opponent_selection='uniform_random_each_episode' if args.opponent_policies else 'fixed',
             attacker=args.attacker, attack_policy=args.attack_policy,
-            defense_policy=args.defense_policy,
+            defense_policy=args.defense_policy, defender=args.defender,
             train_seeds=[args.train_start_seed, args.train_start_seed+args.episodes-1],
             evaluation_seeds=[args.eval_start_seed, args.eval_start_seed+args.eval_seeds-1],
             reward_range=[args.reward_min, args.reward_max], release_tokens=args.release_tokens,
@@ -202,7 +211,8 @@ def main():
         game = Game(args.seed,Config(release_missed=args.release,
             release_tokens=args.release_tokens, layout=args.layout))
         result = game.run((args.policy_a,args.policy_b),attacker=args.attacker,
-            attack_policy=args.attack_policy, defense_policy=args.defense_policy)
+            attack_policy=args.attack_policy, defense_policy=args.defense_policy,
+            defender=args.defender)
         save_json(args.out, dict(result=result,trace=game.trace))
         for step in game.trace:
             if step['events']:
@@ -229,7 +239,8 @@ def main():
     for label, policies, attacker, release, tokens, coord, layout in scenarios:
         for seed in range(args.start_seed,args.start_seed+args.seeds):
             result = Game(seed,Config(release_missed=release,release_tokens=tokens,
-                layout=layout)).run(policies,attacker,coord,args.attack_policy,args.defense_policy)
+                layout=layout)).run(policies,attacker,coord,args.attack_policy,args.defense_policy,
+                args.defender)
             row = dict(scenario=label,seed=seed,total_value=result['total_value'],
                 min_completion_rate=result['min_completion_rate'],wasted_slots=result['wasted_slots'],
                 no_shows=result['no_shows'],charged_slots=result['charged_slots'],
@@ -271,7 +282,7 @@ def main():
     (args.out/'summary.md').write_text('\n'.join(summary)+'\n', encoding='utf-8')
     save_json(args.out/'metadata.json',dict(seeds=args.seeds,start_seed=args.start_seed,
         config=Config().__dict__,attack_policy=args.attack_policy,
-        defense_policy=args.defense_policy,
+        defense_policy=args.defense_policy,defender=args.defender,
         scenario_names=[s[0] for s in scenarios]))
     print('\n'.join(summary))
 

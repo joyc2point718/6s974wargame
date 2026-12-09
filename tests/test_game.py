@@ -1,6 +1,6 @@
 import unittest
 from warehouse import Config, Game
-from warehouse.policies import ATTACK_POLICIES, DEFENSE_POLICIES, POLICIES, attack_request, decide
+from warehouse.policies import ACTIVE_ATTACK_POLICIES, ATTACK_POLICIES, DEFENSE_POLICIES, POLICIES, attack_request, decide
 
 
 class GameTests(unittest.TestCase):
@@ -46,7 +46,7 @@ class GameTests(unittest.TestCase):
         self.assertEqual(actions['A0'], ('move',1))
         self.assertEqual(requests, [('A0',1,3)])
 
-    def test_attack_policies_are_distinct_and_form_ten_attacker_types(self):
+    def test_active_attack_policies_form_ten_recommended_attacker_types(self):
         obs = dict(t=0, horizon=10, capacity=20, ports=[5,6],
             robots=[dict(id='A0',node=0,battery=20,cargo=None),
                     dict(id='A1',node=11,battery=20,cargo=None)], tasks=[],
@@ -55,7 +55,53 @@ class GameTests(unittest.TestCase):
         actions = {'A0':('wait',None), 'A1':('wait',None)}
         self.assertEqual(attack_request(obs, actions, 'A', 'blind_hoard'), ('A0',0,1))
         self.assertEqual(attack_request(obs, actions, 'A', 'targeted_hoard'), ('A0',1,1))
-        self.assertEqual(len(POLICIES) * len(ATTACK_POLICIES), 10)
+        self.assertEqual(len(POLICIES) * len(ACTIVE_ATTACK_POLICIES), 10)
+        self.assertEqual(len(POLICIES) * len(ATTACK_POLICIES), 20)
+
+    def test_opportunistic_hoard_only_uses_idle_robot_at_visible_opportunity(self):
+        obs = dict(t=0, horizon=10, capacity=20, ports=[5,6],
+            robots=[dict(id='A0',node=0,battery=10,cargo=None)], tasks=[],
+            reservations=[], occupants={0:[],1:['B0']})
+        actions = {'A0':('wait',None)}
+        self.assertEqual(attack_request(obs, actions, 'A', 'opportunistic_hoard'), ('A0',1,1))
+        obs['occupants'] = {0:[],1:[]}
+        self.assertIsNone(attack_request(obs, actions, 'A', 'opportunistic_hoard'))
+
+    def test_decoy_reservation_does_not_redirect_or_consume_genuine_booking_capacity(self):
+        obs = dict(t=0, horizon=10, capacity=20, ports=[5,6],
+            robots=[dict(id='A0',node=0,battery=10,cargo=None)], tasks=[],
+            reservations=[dict(time=1,port=0,robot='A0')], occupants={0:[],1:[]})
+        ordinary, _ = decide(obs, 'threshold')
+        decoy, _ = decide(obs, 'threshold', ignore_reservations={(1,0,'A0')})
+        self.assertEqual(ordinary['A0'], ('move',1))
+        self.assertEqual(decoy['A0'], ('wait',None))
+        g = Game()
+        g.reserve([('A0',0,1,'decoy')])
+        g.reserve([('A0',1,2)])
+        self.assertEqual(g.decoys, {(1,0): 'A0'})
+        self.assertEqual(g.bookings, {(1,0): 'A0', (2,1): 'A0'})
+
+    def test_decoy_blocks_opponent_but_not_attackers_own_fleet(self):
+        g = Game()
+        g.robots['A1'].update(node=5, battery=10)
+        g.robots['B0'].update(node=5, battery=10)
+        g.bookings[(0,0)] = 'A0'
+        g.decoys[(0,0)] = 'A0'
+        g.transition({'A1':('charge',0), 'B0':('charge',0)})
+        self.assertEqual(g.robots['A1']['battery'],15)
+        self.assertEqual(g.robots['B0']['battery'],10)
+
+    def test_reservation_snipe_preempts_incoming_opponent_booking_with_a_decoy(self):
+        obs = dict(t=0, horizon=10, capacity=20, ports=[5,6],
+            robots=[dict(id='A0',node=0,battery=10,cargo=None)], tasks=[],
+            reservations=[], occupants={0:[],1:[]})
+        request = attack_request(obs, {'A0':('wait',None)}, 'A', 'reservation_snipe',
+            [('B0',1,3)])
+        self.assertEqual(request, ('A0',1,3))
+        g = Game()
+        g.reserve([('B0',1,3), ('A0',1,3,'priority_decoy')])
+        self.assertEqual(g.bookings[(3,1)], 'A0')
+        self.assertEqual(g.decoys[(3,1)], 'A0')
 
     def test_booking_constraints(self):
         g = Game()
@@ -116,6 +162,18 @@ class GameTests(unittest.TestCase):
         self.assertEqual(reputation_first.allocate_release_tokens('reputation_first'), [(1,'A1')])
         self.assertEqual(set(DEFENSE_POLICIES), {'absent_first', 'reputation_first'})
 
+    def test_aligned_defender_only_protects_an_opponent_slot_for_its_charge_request(self):
+        g = Game(config=Config(release_tokens=1))
+        g.robots['B0'].update(node=5, battery=10)
+        g.bookings[(0,0)] = 'A0'
+        self.assertEqual(g.allocate_release_tokens('absent_first', 'B',
+            {'B0': ('charge',0)}), [(0,'A0')])
+        blocked = Game(config=Config(release_tokens=1))
+        blocked.robots['A0'].update(node=5, battery=10)
+        blocked.bookings[(0,0)] = 'B0'
+        self.assertEqual(blocked.allocate_release_tokens('absent_first', 'B',
+            {'B0': ('wait',None)}), [])
+
     def test_port_capacity_and_battery_cap(self):
         g = Game()
         for rid in ('A0','B0'):
@@ -142,10 +200,15 @@ class GameTests(unittest.TestCase):
 
     def test_budget_and_role_swap(self):
         for fleet in ('A','B'):
-            for attack_policy in ATTACK_POLICIES:
+            for attack_policy in ACTIVE_ATTACK_POLICIES:
                 g = Game(config=Config(attack_budget=2))
                 result = g.run(('reserve','reserve'),attacker=fleet,attack_policy=attack_policy)
-                self.assertEqual(result['fleets'][fleet]['attacks'],2)
+                self.assertLessEqual(result['fleets'][fleet]['attacks'],2)
+
+    def test_deprecated_attack_policy_warns(self):
+        with self.assertWarnsRegex(DeprecationWarning, 'deprecated'):
+            Game(config=Config(attack_budget=1)).run(
+                ('reserve','reserve'), attacker='A', attack_policy='blind_hoard')
 
     def test_all_scenarios_invariants(self):
         for seed in range(10):
