@@ -64,6 +64,23 @@ class LearningTests(unittest.TestCase):
             self.assertEqual(len(metadata['scenarios']), 7)
             self.assertIn('mean_total_payoff', matrix[0])
 
+    def test_defender_learning_compares_exp3_with_all_fixed_strategies(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / 'defense-learning'
+            subprocess.run([sys.executable, '-m', 'warehouse', 'learn-defense',
+                '--episodes', '5', '--train-start-seed', '10', '--eval-seeds', '3',
+                '--eval-start-seed', '30', '--out', str(output)], text=True,
+                capture_output=True, check=True)
+            with (output / 'strategy_comparison.csv').open(newline='', encoding='utf-8') as stream:
+                comparison = list(csv.DictReader(stream))
+            with (output / 'baseline_runs.csv').open(newline='', encoding='utf-8') as stream:
+                baselines = list(csv.DictReader(stream))
+            metadata = json.loads((output / 'metadata.json').read_text(encoding='utf-8'))
+            self.assertEqual(len(metadata['arms']), 5 * 3)
+            self.assertEqual(len(comparison), 1 + 5 * 3)
+            self.assertEqual(len(baselines), 3 * 5 * 3)
+            self.assertEqual(comparison[0]['strategy'], 'exp3_sampled')
+
 
 if __name__ == '__main__':
     unittest.main()

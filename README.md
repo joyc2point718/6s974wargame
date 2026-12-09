@@ -24,6 +24,7 @@ python -m warehouse demo --seed 0 --attacker A --release-tokens 5
 python -m warehouse demo --seed 0 --attacker A --release-tokens 5 --defense-policy reputation_first
 python -m warehouse experiment --seeds 30
 python -m warehouse learn --episodes 100 --eval-seeds 30
+python -m warehouse learn-defense --episodes 500 --eval-seeds 100
 python -m warehouse learn --episodes 500 --opponent-policies threshold early reserve
 python -m warehouse matchups --seeds 30
 python tools/make_matchup_figures.py results/matchups/matrix.csv
@@ -45,6 +46,14 @@ honest play, then each active attack policy with no defense,
 in attack conditions. Run `tools/make_matchup_figures.py` after a matchup run to
 produce seven figures, each with Player 1 payoff, Player 2 payoff, and total
 payoff heatmaps. Figure generation requires matplotlib.
+
+`learn-defense` trains Player 2's Exp3 learner over all 15 combinations of five
+gameplay policies and `none`, `absent_first`, or `reputation_first` token
+defense. Each episode samples a Player 1 gameplay policy and then an honest or
+active-attacker mode from a seeded random opponent sequence. Its held-out
+evaluation reuses one identical opponent sequence for the sampled Exp3 strategy
+and every fixed strategy, writing a direct average-payoff comparison to
+`results/defense_learning/strategy_comparison.csv`.
 
 ## Visualization
 

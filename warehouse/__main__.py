@@ -6,7 +6,7 @@ from pathlib import Path
 import random
 from statistics import mean, stdev
 from .model import Config, Game
-from .policies import POLICIES, ATTACK_POLICIES, DEFENSE_POLICIES
+from .policies import ACTIVE_ATTACK_POLICIES, POLICIES, ATTACK_POLICIES, DEFENSE_POLICIES
 from .learning import Exp3, normalize_reward
 
 
@@ -70,6 +70,24 @@ def main():
     learn.add_argument('--reward-max', type=float, default=500)
     learn.add_argument('--seed', type=int, default=0, help='Exp3 sampling seed')
     learn.add_argument('--out', type=Path, default=Path('results/learning'))
+    defender_learn = sub.add_parser('learn-defense',
+        help='train Exp3 Player 2 gameplay-plus-defense choices against random opponents')
+    defender_learn.add_argument('--episodes', type=int, default=500)
+    defender_learn.add_argument('--train-start-seed', type=int, default=0)
+    defender_learn.add_argument('--eval-seeds', type=int, default=100)
+    defender_learn.add_argument('--eval-start-seed', type=int, default=10000)
+    defender_learn.add_argument('--opponent-policies', nargs='+', choices=POLICIES,
+        default=POLICIES, help='Player 1 gameplay policies sampled uniformly each game')
+    defender_learn.add_argument('--attack-policies', nargs='+', choices=ACTIVE_ATTACK_POLICIES,
+        default=ACTIVE_ATTACK_POLICIES, help='Player 1 attack policies sampled when it attacks')
+    defender_learn.add_argument('--attack-probability', type=float, default=2/3,
+        help='probability a random Player 1 opponent attacks; otherwise it is honest')
+    defender_learn.add_argument('--release-tokens', type=int, default=5)
+    defender_learn.add_argument('--gamma', type=float, default=.07)
+    defender_learn.add_argument('--reward-min', type=float, default=-250)
+    defender_learn.add_argument('--reward-max', type=float, default=500)
+    defender_learn.add_argument('--seed', type=int, default=0, help='Exp3 and opponent-mix seed')
+    defender_learn.add_argument('--out', type=Path, default=Path('results/defense_learning'))
     viz = sub.add_parser('visualize', help='build an offline HTML replay and experiment charts')
     viz.add_argument('--trace', type=Path, default=Path('examples/demo.json'))
     viz.add_argument('--runs', type=Path, help='optional experiment runs.csv')
@@ -142,6 +160,111 @@ def main():
                 defense_policy=defense) for key, label, attack, defense, _, _ in scenarios],
             policies=list(POLICIES)))
         print(f'Saved {len(rows)} matched games and {len(matrix_rows)} policy-pair summaries to {args.out}')
+        return
+    if args.command == 'learn-defense':
+        if args.episodes < 1 or args.eval_seeds < 2:
+            parser.error('--episodes must be positive and --eval-seeds must be at least 2')
+        if not 0 <= args.attack_probability <= 1:
+            parser.error('--attack-probability must be in [0, 1]')
+        train_seeds = range(args.train_start_seed, args.train_start_seed + args.episodes)
+        evaluation_seeds = range(args.eval_start_seed, args.eval_start_seed + args.eval_seeds)
+        if set(train_seeds).intersection(evaluation_seeds):
+            parser.error('training and evaluation seed ranges must not overlap')
+        defense_choices = ('none',) + DEFENSE_POLICIES
+        arms = tuple(f'{policy}|{defense}' for policy in POLICIES for defense in defense_choices)
+        try:
+            learner = Exp3(arms, gamma=args.gamma, seed=args.seed)
+            normalize_reward(0, args.reward_min, args.reward_max)
+            Config(release_tokens=args.release_tokens)
+        except ValueError as error:
+            parser.error(str(error))
+
+        def split_arm(arm):
+            return arm.split('|', 1)
+
+        def environment(seed, rng):
+            opponent_policy = rng.choice(args.opponent_policies)
+            attack_policy = rng.choice(args.attack_policies) if rng.random() < args.attack_probability else 'none'
+            return dict(seed=seed, opponent_policy=opponent_policy, attack_policy=attack_policy)
+
+        def play(arm, env):
+            policy, defense = split_arm(arm)
+            tokens = args.release_tokens if defense != 'none' else 0
+            result = Game(env['seed'], Config(release_tokens=tokens)).run(
+                (env['opponent_policy'], policy),
+                attacker='A' if env['attack_policy'] != 'none' else None,
+                attack_policy=env['attack_policy'] if env['attack_policy'] != 'none' else 'reservation_snipe',
+                defense_policy=defense if defense != 'none' else 'absent_first', defender='B')
+            return result['fleets']['B']['payoff'], result
+
+        args.out.mkdir(parents=True, exist_ok=True)
+        train_rng = random.Random(args.seed + 400000)
+        train_rows = []
+        for episode, seed in enumerate(train_seeds):
+            env = environment(seed, train_rng)
+            arm, probability = learner.choose()
+            payoff, _ = play(arm, env)
+            reward = normalize_reward(payoff, args.reward_min, args.reward_max)
+            learner.update(arm, probability, reward)
+            policy, defense = split_arm(arm)
+            train_rows.append(dict(episode=episode, **env, gameplay_policy=policy,
+                defense_policy=defense, selection_probability=probability,
+                payoff=payoff, reward=reward))
+        frozen = learner.snapshot()
+        evaluation_rng = random.Random(args.seed + 500000)
+        environments = [environment(seed, evaluation_rng) for seed in evaluation_seeds]
+        evaluation_rows = []
+        for episode, env in enumerate(environments):
+            arm, probability = learner.choose()
+            payoff, result = play(arm, env)
+            policy, defense = split_arm(arm)
+            evaluation_rows.append(dict(episode=episode, **env, gameplay_policy=policy,
+                defense_policy=defense, frozen_probability=probability, payoff=payoff,
+                total_payoff=result['fleets']['A']['payoff'] + payoff,
+                completion_rate=result['fleets']['B']['completion_rate']))
+        baseline_rows = []
+        for arm in arms:
+            policy, defense = split_arm(arm)
+            for episode, env in enumerate(environments):
+                payoff, result = play(arm, env)
+                baseline_rows.append(dict(strategy=arm, episode=episode, **env,
+                    gameplay_policy=policy, defense_policy=defense, payoff=payoff,
+                    total_payoff=result['fleets']['A']['payoff'] + payoff,
+                    completion_rate=result['fleets']['B']['completion_rate']))
+        comparison_rows = []
+        for strategy, values in [('exp3_sampled', evaluation_rows)] + [
+                (arm, [row for row in baseline_rows if row['strategy'] == arm]) for arm in arms]:
+            payoffs = [row['payoff'] for row in values]
+            totals = [row['total_payoff'] for row in values]
+            comparison_rows.append(dict(strategy=strategy, games=len(values),
+                mean_payoff=mean(payoffs), ci_payoff=1.96*stdev(payoffs)/len(payoffs)**.5,
+                mean_total_payoff=mean(totals), ci_total_payoff=1.96*stdev(totals)/len(totals)**.5))
+        for name, values in [('training.csv', train_rows), ('evaluation.csv', evaluation_rows),
+                             ('baseline_runs.csv', baseline_rows), ('strategy_comparison.csv', comparison_rows)]:
+            with (args.out/name).open('w', newline='', encoding='utf-8') as stream:
+                writer = csv.DictWriter(stream, fieldnames=list(values[0]))
+                writer.writeheader()
+                writer.writerows(values)
+        save_json(args.out/'metadata.json', dict(learner_fleet='B', arms=list(arms),
+            opponent_policies=list(args.opponent_policies), attack_policies=list(args.attack_policies),
+            attack_probability=args.attack_probability, release_tokens=args.release_tokens,
+            train_seeds=[args.train_start_seed, args.train_start_seed+args.episodes-1],
+            evaluation_seeds=[args.eval_start_seed, args.eval_start_seed+args.eval_seeds-1],
+            reward_range=[args.reward_min, args.reward_max], frozen=frozen))
+        ranking = sorted(comparison_rows, key=lambda row: row['mean_payoff'], reverse=True)
+        summary = ['# Defender-learning comparison', '',
+            f'{args.eval_seeds} held-out games against one shared seeded random-opponent sequence.',
+            'Each fixed strategy is evaluated on every opponent/seed pair; Exp3 is evaluated by sampling its frozen policy.', '',
+            '| Strategy | Player 2 payoff | Total payoff |', '|---|---:|---:|']
+        for row in ranking:
+            summary.append(f"| {row['strategy']} | {row['mean_payoff']:.2f} ± {row['ci_payoff']:.2f} | "
+                f"{row['mean_total_payoff']:.2f} ± {row['ci_total_payoff']:.2f} |")
+        (args.out/'summary.md').write_text('\n'.join(summary)+'\n', encoding='utf-8')
+        print('Frozen Exp3 top arms: ' + ', '.join(
+            f'{arm}={frozen["probabilities"][arm]:.3f}'
+            for arm in sorted(arms, key=lambda arm: frozen['probabilities'][arm], reverse=True)[:3]))
+        print(f'Player 2 evaluation mean payoff: {mean(row["payoff"] for row in evaluation_rows):.2f}')
+        print(f'Saved defender-learning evidence: {args.out}')
         return
     if args.command == 'learn':
         if args.episodes < 1 or args.eval_seeds < 1:
