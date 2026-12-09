@@ -1,6 +1,6 @@
 import unittest
 from warehouse import Config, Game
-from warehouse.policies import decide
+from warehouse.policies import ATTACK_POLICIES, DEFENSE_POLICIES, POLICIES, attack_request, decide
 
 
 class GameTests(unittest.TestCase):
@@ -26,6 +26,37 @@ class GameTests(unittest.TestCase):
         obs['robots'][0]['battery']=999
         self.assertNotEqual(g.robots['A0']['battery'],999)
 
+    def test_slack_first_prefers_less_route_slack_over_earlier_deadline(self):
+        obs = dict(t=0, horizon=10, capacity=20, ports=[5,6],
+            robots=[dict(id='A0',node=0,battery=20,cargo=None)],
+            tasks=[dict(id=0,pickup=0,drop=1,deadline=5),
+                   dict(id=1,pickup=7,drop=11,deadline=7)],
+            reservations=[], occupants={0:[],1:[]})
+        actions, _ = decide(obs, 'slack_first')
+        self.assertEqual(actions['A0'], ('move',1))
+        baseline, _ = decide(obs, 'threshold')
+        self.assertEqual(baseline['A0'], ('pick',0))
+
+    def test_reservation_aware_chooses_farther_port_with_a_free_slot(self):
+        obs = dict(t=0, horizon=10, capacity=20, ports=[5,6],
+            robots=[dict(id='A0',node=0,battery=4,cargo=None)], tasks=[],
+            reservations=[dict(time=slot,port=0,robot='B0') for slot in range(2,6)],
+            occupants={0:[],1:[]})
+        actions, requests = decide(obs, 'reservation_aware')
+        self.assertEqual(actions['A0'], ('move',1))
+        self.assertEqual(requests, [('A0',1,3)])
+
+    def test_attack_policies_are_distinct_and_form_ten_attacker_types(self):
+        obs = dict(t=0, horizon=10, capacity=20, ports=[5,6],
+            robots=[dict(id='A0',node=0,battery=20,cargo=None),
+                    dict(id='A1',node=11,battery=20,cargo=None)], tasks=[],
+            reservations=[dict(time=1,port=0,robot='B1')],
+            occupants={0:[],1:['B0']})
+        actions = {'A0':('wait',None), 'A1':('wait',None)}
+        self.assertEqual(attack_request(obs, actions, 'A', 'blind_hoard'), ('A0',0,1))
+        self.assertEqual(attack_request(obs, actions, 'A', 'targeted_hoard'), ('A0',1,1))
+        self.assertEqual(len(POLICIES) * len(ATTACK_POLICIES), 10)
+
     def test_booking_constraints(self):
         g = Game()
         g.reserve([('A0',0,1),('A0',0,2)])
@@ -48,6 +79,42 @@ class GameTests(unittest.TestCase):
             self.assertEqual(g.robots['B0']['battery'],expected)
             self.assertEqual(g.no_shows,1)
             self.assertEqual(g.wasted,int(not release))
+
+    def test_finite_release_tokens_protect_and_release_one_slot(self):
+        g = Game(config=Config(release_tokens=1))
+        g.robots['B0'].update(node=5,battery=10)
+        g.bookings[(0,0)] = 'A0'
+        self.assertEqual(g.allocate_release_tokens(), [(0,'A0')])
+        g.transition({'B0':('charge',0)})
+        self.assertEqual(g.robots['B0']['battery'],15)
+        self.assertEqual(g.wasted,0)
+        self.assertEqual(g.defense['tokens_remaining'],0)
+        self.assertEqual(g.defense['allocated'],1)
+        self.assertEqual(g.defense['interventions'],1)
+
+    def test_unprotected_no_show_remains_blocked_after_tokens_exhausted(self):
+        g = Game(config=Config(release_tokens=1))
+        g.robots['B0'].update(node=5,battery=10)
+        g.robots['B1'].update(node=6,battery=10)
+        g.bookings.update({(0,0): 'A0', (0,1): 'A1'})
+        g.allocate_release_tokens()
+        g.transition({'B0':('charge',0), 'B1':('charge',1)})
+        self.assertEqual(g.robots['B0']['battery'],15)
+        self.assertEqual(g.robots['B1']['battery'],10)
+        self.assertEqual(g.wasted,1)
+
+    def test_defense_policies_choose_different_public_risk_signals(self):
+        def game():
+            value = Game(config=Config(release_tokens=1))
+            value.robots['B0']['node'] = 5
+            value.bookings.update({(0,0): 'A0', (0,1): 'A1'})
+            value.defense['reservation_history']['A1'] = dict(bookings=4, no_shows=3)
+            return value
+        absent_first = game()
+        reputation_first = game()
+        self.assertEqual(absent_first.allocate_release_tokens('absent_first'), [(0,'A0')])
+        self.assertEqual(reputation_first.allocate_release_tokens('reputation_first'), [(1,'A1')])
+        self.assertEqual(set(DEFENSE_POLICIES), {'absent_first', 'reputation_first'})
 
     def test_port_capacity_and_battery_cap(self):
         g = Game()
@@ -75,9 +142,10 @@ class GameTests(unittest.TestCase):
 
     def test_budget_and_role_swap(self):
         for fleet in ('A','B'):
-            g = Game(config=Config(attack_budget=2))
-            result = g.run(('reserve','reserve'),attacker=fleet)
-            self.assertEqual(result['fleets'][fleet]['attacks'],2)
+            for attack_policy in ATTACK_POLICIES:
+                g = Game(config=Config(attack_budget=2))
+                result = g.run(('reserve','reserve'),attacker=fleet,attack_policy=attack_policy)
+                self.assertEqual(result['fleets'][fleet]['attacks'],2)
 
     def test_all_scenarios_invariants(self):
         for seed in range(10):
@@ -88,7 +156,8 @@ class GameTests(unittest.TestCase):
                             ('early','reserve'),attacker=None if coord else 'B',coordinated=coord)
 
     def test_invalid_config(self):
-        for kwargs in ({'arrival':2},{'horizon':0},{'capacity':0},{'layout':'bad'}):
+        for kwargs in ({'arrival':2},{'horizon':0},{'capacity':0},{'layout':'bad'},
+                       {'release_tokens':-1},{'release_missed':True,'release_tokens':1}):
             with self.assertRaises(ValueError):
                 Config(**kwargs)
 

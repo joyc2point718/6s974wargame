@@ -59,7 +59,7 @@ function experiments(){
  if(!rows.length){$('experiment-note').textContent='No experiment CSV included. Generate experiments and pass --runs to add comparisons.';$('paired').textContent='No paired comparisons available.';return;}
  $('experiment-note').textContent='Bars show scenario means; whiskers show descriptive 95% normal-approximation intervals (mean ± 1.96 × sample standard error). These summarize variation across seeds.';
  $('charts').innerHTML=chart('total_value','Total on-time task value')+chart('min_completion_rate','Lower fleet completion rate',true)+chart('wasted_slots','Wasted reserved slots');
- const body=[];for(const [label,attacker,base] of [['attack_A','A','reserve'],['attack_B','B','reserve'],['release_A','A','honest_release'],['release_B','B','honest_release']]){
+ const body=[];for(const [label,attacker,base] of [['attack_A','A','reserve'],['attack_B','B','reserve'],['tokens_A','A','reserve'],['tokens_B','B','reserve'],['release_A','A','honest_release'],['release_B','B','honest_release']]){
   const victim=attacker==='A'?'B':'A',honest=new Map(rows.filter(r=>r.scenario===base).map(r=>[r.seed,r])),pairs=rows.filter(r=>r.scenario===label&&honest.has(r.seed));
   if(!pairs.length)continue;
   const values=pairs.map(r=>[Number(r[attacker+'_payoff'])-Number(honest.get(r.seed)[attacker+'_payoff']),10*(Number(honest.get(r.seed)[victim+'_completed'])-Number(r[victim+'_completed']))]);

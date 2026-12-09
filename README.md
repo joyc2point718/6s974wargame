@@ -18,7 +18,14 @@ On Windows, use `py` instead of `python` if needed.
 ```sh
 python -m warehouse demo --seed 0
 python -m warehouse demo --seed 0 --attacker A --release
+python -m warehouse demo --seed 0 --policy-a slack_first --attacker A --attack-policy targeted_hoard
+python -m warehouse demo --seed 0 --attacker A --release-tokens 5
+python -m warehouse demo --seed 0 --attacker A --release-tokens 5 --defense-policy reputation_first
 python -m warehouse experiment --seeds 30
+python -m warehouse learn --episodes 100 --eval-seeds 30
+python -m warehouse learn --episodes 500 --opponent-policies threshold early reserve
+python -m warehouse matchups --seeds 30
+python tools/make_matchup_figures.py results/matchups/matrix.csv
 python -m warehouse visualize --runs examples/runs.csv
 python -m unittest discover -s tests -v
 ```
@@ -28,6 +35,15 @@ The demo prints deliveries and charger events and writes a complete JSON trace
 `results/runs.csv`, `results/summary.md`, and `results/metadata.json`.
 Committed `examples/` files show a reproducible run and the 30-seed comparison.
 Run `python -m warehouse demo --help` for policy, layout, and output options.
+
+`matchups` evaluates every Player 1 × Player 2 gameplay-policy pair on the
+same seeds. It writes raw game rows to `results/matchups/runs.csv` and mean/95%
+interval summaries to `results/matchups/matrix.csv`. The seven conditions are:
+honest play, then each of the two attack policies with no defense,
+`absent_first`, and `reputation_first` token defense. Player 1 is the attacker
+in attack conditions. Run `tools/make_matchup_figures.py` after a matchup run to
+produce seven figures, each with Player 1 payoff, Player 2 payoff, and total
+payoff heatmaps. Figure generation requires matplotlib.
 
 ## Visualization
 
@@ -107,17 +123,40 @@ These choices should be varied before treating results as substantive evidence.
   charger. Robots reselect unpicked tasks each turn; carried tasks stay assigned.
 - `early`: the same rule with a 50% threshold.
 - `reserve`: the 30% rule plus future slot requests while seeking charge.
+- `slack_first`: selects the feasible unpicked task with the least route slack
+  (deadline time remaining minus travel, pickup, and drop steps); it otherwise
+  uses the 30% charging rule.
+- `reservation_aware`: uses the 30% charging rule, but ranks reachable ports by
+  public travel time plus delay to the earliest bookable free slot. It can choose
+  a farther charger and requests that slot when one is available.
 - `coordinated` experiment: a neutral greedy five-step booking heuristic with
   both fleets' battery information, built on the early policy. Lowest-battery
   robots receive reachable free future slots first. It does not see future
   arrivals. It is **not** an ILP, optimal scheduler, or upper bound, and its
   information advantage confounds a pure coordination comparison.
-- Hoarding: an attacker replaces one eligible robot's booking request with a
-  next-turn request without changing its travel action that turn, up to five attempts per
-  game. An attempt counts even if rejected. The robot may coincidentally use
-  the slot; subsequent decisions honor outstanding bookings, so fake bookings can
-  also disrupt the attacker's routes. This is a simple bounded manipulation, not an optimized attacker.
-- Defense: instantly release a missed current slot to a waiting requester.
+- Attack gameplay and reservation abuse are separate choices. Any of the five
+  gameplay policies can be combined with either attack policy, yielding ten
+  attacker types. Both attacks replace one eligible robot's booking request with
+  a next-turn request without changing its travel action, up to five attempts per
+  game. An attempt counts even if rejected.
+  - `blind_hoard`: chooses the first eligible attacker robot and alternates ports.
+  - `targeted_hoard`: uses public port occupants to target the visibly most
+    contested *unbooked* next-turn port, and chooses an eligible robot far from
+    that port to reduce accidental use of its fake booking.
+  Both are bounded manipulations rather than optimized attackers; fake bookings
+  can still disrupt the attacker's own routes.
+- Unlimited defense (`--release`): instantly release every missed current slot to
+  a waiting requester.
+- Token defense (`--release-tokens N`): a central defender has `N` non-replenishing
+  release tokens per game. At each turn it can protect current public bookings.
+  A token is spent on assignment, even if its owner arrives. A protected no-show
+  releases the port to a waiting requester; an unprotected no-show blocks it.
+  Tokens and unlimited release are mutually exclusive. The defender sees no hidden
+  batteries, tasks, or same-turn fleet actions.
+  - `absent_first` (default): prioritizes a reserver visibly absent from its
+    public port, then visible congestion and prior no-shows.
+  - `reputation_first`: prioritizes robots with the most publicly observed prior
+    no-shows, then their no-show rate, current absence, and congestion.
 
 The experiment swaps attacker roles and compares attacks to same-seed honest
 play under the **same defense**. It also includes a capacity-matched central
@@ -144,6 +183,7 @@ be profitable. The prototype deliberately reports negative effects too.
 
 - `warehouse/model.py`: state, observations, reservation arbitration, transitions, invariants.
 - `warehouse/policies.py`: decentralized policies using only filtered observations.
+- `warehouse/learning.py`: Exp3 episode-level policy selection and reward normalization.
 - `warehouse/__main__.py`: CLI, trace export, matched-seed experiment/report generation.
 - `warehouse/visualization.py` and `warehouse/viewer.html`: offline replay and experiment viewer.
 - `tests/test_game.py`: deterministic behavior, privacy, capacity, reservation limits,
@@ -152,13 +192,26 @@ be profitable. The prototype deliberately reports negative effects too.
 
 ## Workshop 2
 
-Add Exp3 selection with distinct training/evaluation seeds; tune reward scaling;
-add urgency-based allocation before introducing false-urgency attacks; add
+The `learn` command implements Exp3 selection across every policy in `POLICIES`,
+including `slack_first` and `reservation_aware`. It samples exactly one policy
+per game for the chosen fleet, receives only that fleet's final payoff, and
+updates only the sampled policy. Training and evaluation seed ranges must not
+overlap; evaluation uses frozen learned probabilities and writes `training.csv`,
+`evaluation.csv`, and `metadata.json` under its output directory. Tune `--reward-min`,
+`--reward-max`, and `--gamma` as experimental parameters. Use
+`--opponent-policies threshold early reserve` to sample an independent opponent
+policy uniformly each game; the realized opponent policy is recorded in both
+CSVs. This trains for average performance against that specified opponent mix,
+not a worst-case or equilibrium guarantee. `--defense-policy` independently
+selects the central token allocator. This is episode-level policy learning, not
+within-game route-level reinforcement learning.
+
+Next, add urgency-based allocation before introducing false-urgency attacks; add
 no-show booking timeouts; implement outages with equal failed-port capacity;
 measure recovery and worst-decile performance; evaluate asymmetric workloads
 and attack budgets. Improve the coordinated benchmark with explicit route and
-battery feasibility over its planning horizon. No learning, false urgency,
-outages, or optimal scheduling is claimed in this prototype.
+battery feasibility over its planning horizon. No false urgency, outages, or
+optimal scheduling is claimed in this prototype.
 
 ## Git and GitHub
 

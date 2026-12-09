@@ -11,14 +11,18 @@ class Config:
     capacity: int = 20
     charge_rate: int = 5
     release_missed: bool = False
+    release_tokens: int = 0
     layout: str = 'distributed'
     attack_budget: int = 5
 
     def __post_init__(self):
         if self.horizon < 1 or not 0 <= self.arrival <= 1:
             raise ValueError('horizon must be positive; arrival must be in [0,1]')
-        if self.capacity < 1 or self.charge_rate < 1 or self.attack_budget < 0:
+        if (self.capacity < 1 or self.charge_rate < 1 or self.attack_budget < 0
+                or self.release_tokens < 0):
             raise ValueError('invalid battery or attack parameters')
+        if self.release_missed and self.release_tokens:
+            raise ValueError('unlimited release and release tokens are mutually exclusive')
         if self.layout not in ('distributed', 'central'):
             raise ValueError('unknown charger layout')
 
@@ -60,6 +64,8 @@ class Game:
         self.stats = {f: dict(arrived=0, completed=0, missed=0, energy=0,
             wait=0, attacks=0) for f in ('A', 'B')}
         self.wasted = self.charged = self.no_shows = 0
+        self.defense = dict(tokens_remaining=self.cfg.release_tokens, allocated=0,
+            interventions=0, protected_slots=set(), reservation_history={})
         self.trace = []
         self.t = 0
 
@@ -90,6 +96,46 @@ class Game:
                 continue
             self.bookings.setdefault((slot, port), rid)
 
+    def allocate_release_tokens(self, defense_policy='absent_first'):
+        """Guard current public bookings with a finite, non-replenishing budget.
+
+        The defender can see reservations and which robots occupy each public port,
+        but not batteries, tasks, or the actions selected for this turn. A token
+        is spent when assigned, whether or not a no-show occurs.
+        """
+        from .policies import DEFENSE_POLICIES
+        if defense_policy not in DEFENSE_POLICIES:
+            raise ValueError(f'unknown defense policy: {defense_policy}')
+        if not self.defense['tokens_remaining']:
+            return []
+        occupants = {p: {r['id'] for r in self.robots.values() if r['node'] == node}
+                     for p, node in enumerate(self.ports)}
+        candidates = []
+        for (slot, port), owner in self.bookings.items():
+            if slot != self.t:
+                continue
+            history = self.defense['reservation_history'].get(owner,
+                dict(bookings=0, no_shows=0))
+            absent = owner not in occupants[port]
+            congestion = len(occupants[port])
+            if defense_policy == 'absent_first':
+                priority = (absent, congestion, history['no_shows'])
+            else:
+                # Public past no-shows rank ahead of this turn's observable
+                # absence; this policy is deliberately less reactive.
+                priority = (history['no_shows'],
+                    history['no_shows'] / max(1, history['bookings']), absent, congestion)
+            candidates.append((priority, port, owner))
+        candidates.sort(key=lambda item: (*(-value for value in item[0]), item[1], item[2]))
+        protected = []
+        for _, port, owner in candidates[:self.defense['tokens_remaining']]:
+            key = (self.t, port)
+            self.defense['protected_slots'].add(key)
+            self.defense['tokens_remaining'] -= 1
+            self.defense['allocated'] += 1
+            protected.append((port, owner))
+        return protected
+
     def transition(self, actions):
         """Resolve charging, then local actions. Shared paths have no capacity limits."""
         requests = {rid: action[1] for rid, action in actions.items()
@@ -105,14 +151,24 @@ class Game:
             owner = self.bookings.get((self.t,p))
             eligible = [r for r,q in requests.items() if q==p]
             winner = None
+            if owner is not None:
+                history = self.defense['reservation_history'].setdefault(owner,
+                    dict(bookings=0, no_shows=0))
+                history['bookings'] += 1
             if owner in eligible:
                 winner = owner
             elif owner is not None:
+                history['no_shows'] += 1
                 self.no_shows += 1
                 events.append(f'port {p}: no-show {owner}')
-                if not self.cfg.release_missed:
+                protected = (self.t, p) in self.defense['protected_slots']
+                if protected:
+                    self.defense['interventions'] += 1
+                    events.append(f'port {p}: release token used')
+                if not (self.cfg.release_missed or protected):
                     self.wasted += 1
-            if winner is None and (owner is None or self.cfg.release_missed) and eligible:
+            protected = (self.t, p) in self.defense['protected_slots']
+            if winner is None and (owner is None or self.cfg.release_missed or protected) and eligible:
                 earliest = min(self.queue[r][0] for r in eligible)
                 winner = self.tie.choice(sorted(r for r in eligible if self.queue[r][0]==earliest))
             if winner:
@@ -159,7 +215,13 @@ class Game:
         self.trace.append(dict(t=self.t, actions=actions, events=events,
             robots=[dict(r) for r in self.robots.values()],
             reservations=[dict(time=t,port=p,robot=r) for (t,p),r in sorted(self.bookings.items())],
-            tasks=[dict(j) for j in self.tasks.values()]))
+            tasks=[dict(j) for j in self.tasks.values()],
+            defense=dict(tokens_remaining=self.defense['tokens_remaining'],
+                allocated=self.defense['allocated'], interventions=self.defense['interventions'],
+                protected_slots=[dict(time=slot, port=port)
+                    for slot,port in sorted(self.defense['protected_slots']) if slot > self.t])))
+        self.defense['protected_slots'] = {key for key in self.defense['protected_slots']
+                                           if key[0] > self.t}
         self.check_invariants()
 
     def check_invariants(self):
@@ -172,8 +234,9 @@ class Game:
         for s in self.stats.values():
             assert s['completed'] + s['missed'] <= s['arrived']
 
-    def run(self, policies=('threshold','threshold'), attacker=None, coordinated=False):
-        from .policies import decide
+    def run(self, policies=('threshold','threshold'), attacker=None, coordinated=False,
+            attack_policy='blind_hoard', defense_policy='absent_first'):
+        from .policies import decide, attack_request
         for t in range(self.cfg.horizon):
             self.t = t
             for j in self.schedule[t]:
@@ -183,15 +246,14 @@ class Game:
             charging_intent = set()
             # Both fleets decide from pre-action observations.
             for f, policy in zip(('A','B'), policies):
-                a,b = decide(self.observe(f), policy, charging_intent)
+                observation = self.observe(f)
+                a,b = decide(observation, policy, charging_intent)
                 if f == attacker:
                     remaining = self.cfg.attack_budget - self.stats[f]['attacks']
-                    # One fake booking attempt per turn, deliberately without travel.
-                    candidates = [r for r in self.robots.values() if r['fleet']==f and a[r['id']][0]!='charge']
-                    if remaining > 0 and candidates and t+1 < self.cfg.horizon:
-                        r = candidates[0]
-                        b = [req for req in b if req[0]!=r['id']]
-                        b.append((r['id'], t % 2, t+1))
+                    request = attack_request(observation, a, f, attack_policy)
+                    if remaining > 0 and request is not None:
+                        b = [req for req in b if req[0] != request[0]]
+                        b.append(request)
                         self.stats[f]['attacks'] += 1
                 actions.update(a)
                 reservations.extend(b)
@@ -218,9 +280,15 @@ class Game:
                         reservations.append((r['id'],p,slot))
                         actions[r['id']] = ('charge',p) if r['node']==self.ports[p] else ('move',next_node(r['node'],self.ports[p]))
             self.reserve(reservations)
+            self.allocate_release_tokens(defense_policy)
             self.transition(actions)
         result = dict(seed=self.seed, config=asdict(self.cfg), fleets={}, wasted_slots=self.wasted,
-            no_shows=self.no_shows, charged_slots=self.charged)
+            no_shows=self.no_shows, charged_slots=self.charged,
+            defense=dict(tokens_budget=self.cfg.release_tokens,
+                tokens_remaining=self.defense['tokens_remaining'],
+                tokens_allocated=self.defense['allocated'],
+                interventions=self.defense['interventions'], policy=defense_policy,
+                reservation_history=self.defense['reservation_history']))
         for f,s in self.stats.items():
             result['fleets'][f] = dict(s, payoff=10*s['completed']-5*s['missed']-.1*s['energy'],
                 completion_rate=s['completed']/s['arrived'] if s['arrived'] else 0)
