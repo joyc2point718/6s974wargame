@@ -278,6 +278,176 @@ class Game:
         for s in self.stats.values():
             assert s['completed'] + s['missed'] <= s['arrived']
 
+    def central_plan(self):
+        """Joint full-information routing and booking benchmark.
+
+        This deliberately has access to *both* fleets' robots, batteries, and
+        pending tasks.  It exactly matches each fleet's three robots to its
+        current tasks, using estimated travel, charging, and deadline risk;
+        then it jointly assigns charger slots to the selected routes.  It
+        replans every turn, so unpicked tasks are never locked to a robot.
+
+        This is a reproducible centralized comparison point, not an
+        implementable policy under the decentralized information model.
+        """
+        pending = {job['id']: job for job in self.tasks.values()
+                   if job['status'] == 'pending'}
+
+        def route_after(robot, job, start):
+            """Action count and energy needed to complete ``job`` from start."""
+            if robot['cargo'] == job['id']:
+                return distance(start, job['drop']) + 1
+            return distance(start, job['pickup']) + distance(job['pickup'], job['drop']) + 2
+
+        def estimate(robot, job):
+            """Best no-queue completion estimate and first required charger."""
+            direct_steps = route_after(robot, job, robot['node'])
+            if robot['battery'] >= direct_steps:
+                return dict(steps=direct_steps, port=None, charges=0)
+            options = []
+            for port, node in enumerate(self.ports):
+                travel = distance(robot['node'], node)
+                if travel > robot['battery']:
+                    continue
+                after_arrival = robot['battery'] - travel
+                needed = route_after(robot, job, node)
+                charges = max(1, (needed - after_arrival + self.cfg.charge_rate - 1) // self.cfg.charge_rate)
+                if after_arrival + charges * self.cfg.charge_rate > self.cfg.capacity:
+                    continue
+                options.append((travel + charges + needed, port, charges))
+            if not options:
+                return None
+            steps, port, charges = min(options)
+            return dict(steps=steps, port=port, charges=charges)
+
+        # Enumerate all assignments for each three-robot fleet.  The small
+        # action space makes exact matching simpler and more reliable than a
+        # greedy pair order.  Carried jobs are fixed; unpicked work is assigned
+        # only for this turn and reconsidered next turn.
+        selected = {}
+        plans = {}
+        for fleet in ('A', 'B'):
+            robots = [self.robots[f'{fleet}{i}'] for i in range(3)]
+            jobs = [job for job in pending.values() if job['fleet'] == fleet]
+            options = {}
+            for robot in robots:
+                if robot['cargo'] is not None:
+                    job = pending.get(robot['cargo'])
+                    plan = estimate(robot, job) if job else None
+                    # A stranded carried task cannot be reassigned, but it
+                    # must not make the whole fleet's matching infeasible.
+                    options[robot['id']] = [(job, plan)] if plan else [(None, None)]
+                    continue
+                choices = [(None, None)]
+                for job in jobs:
+                    plan = estimate(robot, job)
+                    if plan and plan['steps'] <= job['deadline'] - self.t + 1:
+                        choices.append((job, plan))
+                options[robot['id']] = choices
+
+            best = None
+            def search(index, used, assignment, score):
+                nonlocal best
+                if index == len(robots):
+                    key = (score, tuple((assignment.get(r['id'], (None,))[0] or
+                                         dict(id=10**9))['id'] for r in robots))
+                    if best is None or key > best[0]:
+                        best = (key, dict(assignment))
+                    return
+                robot = robots[index]
+                for job, plan in options[robot['id']]:
+                    if job is not None and job['id'] in used:
+                        continue
+                    if job is None:
+                        search(index + 1, used, assignment, score)
+                        continue
+                    slack = job['deadline'] - self.t + 1 - plan['steps']
+                    # A completed task dominates an unassigned task.  Within
+                    # that objective, urgency and shorter routes break ties.
+                    value = 10000 + min(200, 20 * (20 - min(slack, 20))) - plan['steps']
+                    assignment[robot['id']] = (job, plan)
+                    search(index + 1, used | {job['id']}, assignment, score + value)
+                    del assignment[robot['id']]
+            search(0, set(), {}, 0)
+            for rid, pair in best[1].items():
+                selected[rid], plans[rid] = pair
+
+        actions, requests = {}, []
+        virtual = set(self.bookings)
+        held = {rid: sum(owner == rid and (slot, port) not in self.decoys
+                         for (slot, port), owner in self.bookings.items())
+                for rid in self.robots}
+        charging = set()
+        charge_candidates = []
+        for rid, job in selected.items():
+            robot, plan = self.robots[rid], plans[rid]
+            own = [(slot, port) for (slot, port), owner in self.bookings.items()
+                   if owner == rid and slot >= self.t]
+            if plan['port'] is not None or own:
+                slack = job['deadline'] - self.t + 1 - plan['steps']
+                charge_candidates.append((slack, job['deadline'], rid, own))
+        # A booking made by the previous turn's plan is a public commitment.
+        # Honor it even if this turn's task matching has no new assignment for
+        # that robot; otherwise replanning itself would manufacture no-shows.
+        already_charging = {rid for _, _, rid, _ in charge_candidates}
+        for rid in self.robots:
+            if rid in already_charging:
+                continue
+            own = [(slot, port) for (slot, port), owner in self.bookings.items()
+                   if owner == rid and slot >= self.t]
+            if own:
+                charge_candidates.append((self.cfg.horizon, self.cfg.horizon, rid, own))
+
+        # Urgent routes select slots first.  Each candidate evaluates both
+        # ports against slots already allocated this turn, so competing fleets
+        # receive a joint, deterministic charger schedule.
+        for _, _, rid, own in sorted(charge_candidates):
+            robot, job, plan = self.robots[rid], selected.get(rid), plans.get(rid)
+            if own:
+                _, port = min(own)
+                slot = None
+            else:
+                choices = []
+                for port, node in enumerate(self.ports):
+                    travel = distance(robot['node'], node)
+                    if travel > robot['battery']:
+                        continue
+                    after_arrival = robot['battery'] - travel
+                    needed = route_after(robot, job, node)
+                    charges = max(1, (needed - after_arrival + self.cfg.charge_rate - 1) // self.cfg.charge_rate)
+                    if after_arrival + charges * self.cfg.charge_rate > self.cfg.capacity:
+                        continue
+                    eta = self.t + travel
+                    first = next((candidate for candidate in range(max(self.t, eta),
+                        min(self.t + 5, self.cfg.horizon - 1) + 1)
+                        if (candidate, port) not in virtual), None)
+                    if first is not None:
+                        finish = (first - self.t) + charges + route_after(robot, job, node)
+                        choices.append((finish, travel, port, first))
+                if not choices:
+                    continue
+                _, _, port, slot = min(choices)
+                if slot > self.t and held[rid] < 2:
+                    requests.append((rid, port, slot))
+                    virtual.add((slot, port))
+                    held[rid] += 1
+            actions[rid] = ('charge', port) if robot['node'] == self.ports[port] else \
+                ('move', next_node(robot['node'], self.ports[port]))
+            charging.add(rid)
+
+        for robot in self.robots.values():
+            rid = robot['id']
+            if rid in charging:
+                continue
+            job = selected.get(rid)
+            if job is None:
+                actions[rid] = ('wait', None)
+                continue
+            target = job['drop'] if robot['cargo'] is not None else job['pickup']
+            actions[rid] = ('move', next_node(robot['node'], target)) if robot['node'] != target else \
+                ('drop' if robot['cargo'] is not None else 'pick', job['id'])
+        return actions, requests
+
     def run(self, policies=('threshold','threshold'), attacker=None, coordinated=False,
             attack_policy='reservation_snipe', defense_policy='absent_first', defender='B'):
         from .policies import DEPRECATED_ATTACK_POLICIES, decide, attack_request
@@ -295,16 +465,21 @@ class Game:
             actions, reservations = {}, []
             charging_intent = set()
             attack_observation = attack_actions = None
-            # Both fleets decide from pre-action observations.
-            for f, policy in zip(('A','B'), policies):
-                observation = self.observe(f)
-                ignored = {(slot, port, robot) for (slot, port), robot in self.decoys.items()
-                           if robot.startswith(f) and slot >= self.t}
-                a,b = decide(observation, policy, charging_intent, ignored)
-                if f == attacker:
-                    attack_observation, attack_actions = observation, a
-                actions.update(a)
-                reservations.extend(b)
+            if coordinated:
+                if attacker is not None:
+                    raise ValueError('full-information central planning and attacks cannot be combined')
+                actions, reservations = self.central_plan()
+            else:
+                # Both fleets decide from pre-action observations.
+                for f, policy in zip(('A','B'), policies):
+                    observation = self.observe(f)
+                    ignored = {(slot, port, robot) for (slot, port), robot in self.decoys.items()
+                               if robot.startswith(f) and slot >= self.t}
+                    a,b = decide(observation, policy, charging_intent, ignored)
+                    if f == attacker:
+                        attack_observation, attack_actions = observation, a
+                    actions.update(a)
+                    reservations.extend(b)
             if attacker is not None:
                 remaining = self.cfg.attack_budget - self.stats[attacker]['attacks']
                 opponent_requests = [request for request in reservations
@@ -320,34 +495,14 @@ class Game:
                     else:
                         reservations.append(request)
                     self.stats[attacker]['attacks'] += 1
-            if coordinated:
-                # Neutral joint heuristic sees both batteries and allocates free future
-                # slots in lowest-battery order, without access to future arrivals.
-                reservations = []
-                virtual = set(self.bookings)
-                for r in sorted(self.robots.values(),key=lambda r:(r['battery'],r['id'])):
-                    if any(owner==r['id'] for owner in self.bookings.values()):
-                        continue
-                    kind,target = actions[r['id']]
-                    # Coordinate only robots already traveling toward a charger;
-                    # do not divert task-serving robots or book after charging now.
-                    seeking = kind=='move' and r['id'] in charging_intent
-                    if not seeking or r['battery']>=self.cfg.capacity*.5:
-                        continue
-                    choices = [(t+max(1,distance(r['node'],n)),p) for p,n in enumerate(self.ports)
-                        if distance(r['node'],n)<=r['battery']]
-                    free = [(slot,p) for eta,p in choices for slot in range(eta,min(t+5,self.cfg.horizon-1)+1) if (slot,p) not in virtual]
-                    if free:
-                        slot,p = min(free)
-                        virtual.add((slot,p))
-                        reservations.append((r['id'],p,slot))
-                        actions[r['id']] = ('charge',p) if r['node']==self.ports[p] else ('move',next_node(r['node'],self.ports[p]))
             self.reserve(reservations)
             defender_actions = {rid: action for rid, action in actions.items()
                                 if defender is not None and self.robots[rid]['fleet'] == defender}
             self.allocate_release_tokens(defense_policy, defender, defender_actions)
             self.transition(actions)
-        result = dict(seed=self.seed, config=asdict(self.cfg), fleets={}, wasted_slots=self.wasted,
+        result = dict(seed=self.seed, config=asdict(self.cfg),
+            planner='full_information_central_planner' if coordinated else 'decentralized_fleet_policies',
+            fleets={}, wasted_slots=self.wasted,
             no_shows=self.no_shows, charged_slots=self.charged,
             defense=dict(tokens_budget=self.cfg.release_tokens,
                 tokens_remaining=self.defense['tokens_remaining'],

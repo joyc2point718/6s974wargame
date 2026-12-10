@@ -33,6 +33,8 @@ def main():
     demo.add_argument('--defender', choices=('A', 'B'), default='B',
         help='fleet aligned with finite token defense')
     demo.add_argument('--layout', choices=('distributed','central'), default='distributed')
+    demo.add_argument('--centralized', action='store_true',
+        help='use the full-information central-planner benchmark (ignores fleet policies)')
     demo.add_argument('--out', type=Path, default=Path('results/demo.json'))
     exp = sub.add_parser('experiment', help='matched-seed policy, attack, defense, layout comparison')
     exp.add_argument('--seeds', type=int, default=30)
@@ -333,7 +335,9 @@ def main():
     if args.command=='demo':
         game = Game(args.seed,Config(release_missed=args.release,
             release_tokens=args.release_tokens, layout=args.layout))
-        result = game.run((args.policy_a,args.policy_b),attacker=args.attacker,
+        if args.centralized and args.attacker:
+            parser.error('--centralized cannot be combined with --attacker')
+        result = game.run((args.policy_a,args.policy_b),attacker=args.attacker, coordinated=args.centralized,
             attack_policy=args.attack_policy, defense_policy=args.defense_policy,
             defender=args.defender)
         save_json(args.out, dict(result=result,trace=game.trace))
@@ -349,7 +353,7 @@ def main():
         ('threshold',('threshold','threshold'),None,False,0,False,'distributed'),
         ('early',('early','early'),None,False,0,False,'distributed'),
         ('reserve',('reserve','reserve'),None,False,0,False,'distributed'),
-        ('coordinated',('early','early'),None,False,0,True,'distributed'),
+        ('full_information_central',('threshold','threshold'),None,False,0,True,'distributed'),
         ('honest_release',('reserve','reserve'),None,True,0,False,'distributed'),
         ('attack_A',('reserve','reserve'),'A',False,0,False,'distributed'),
         ('attack_B',('reserve','reserve'),'B',False,0,False,'distributed'),
@@ -364,7 +368,7 @@ def main():
             result = Game(seed,Config(release_missed=release,release_tokens=tokens,
                 layout=layout)).run(policies,attacker,coord,args.attack_policy,args.defense_policy,
                 args.defender)
-            row = dict(scenario=label,seed=seed,total_value=result['total_value'],
+            row = dict(scenario=label, planner=result['planner'], seed=seed,total_value=result['total_value'],
                 min_completion_rate=result['min_completion_rate'],wasted_slots=result['wasted_slots'],
                 no_shows=result['no_shows'],charged_slots=result['charged_slots'],
                 defense_tokens_allocated=result['defense']['tokens_allocated'],
@@ -380,6 +384,8 @@ def main():
         writer.writerows(rows)
     summary = ['# Preliminary results','',f'{args.seeds} matched seeds, starting at {args.start_seed}.',
         'Intervals are mean ± 1.96 × sample standard error (normal approximation).',
+        ('full_information_central jointly routes both fleets and allocates charger bookings using their '
+         'private tasks and batteries; it is an information-advantaged receding-horizon heuristic, not a decentralized policy or an optimum.'),
         'These are heuristic comparisons, not equilibrium or optimality claims.','',
         '| Scenario | Total task value | Minimum fleet completion rate | Wasted slots |',
         '|---|---:|---:|---:|']

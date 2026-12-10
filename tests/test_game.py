@@ -26,6 +26,16 @@ class GameTests(unittest.TestCase):
         obs['robots'][0]['battery']=999
         self.assertNotEqual(g.robots['A0']['battery'],999)
 
+    def test_full_information_central_planner_is_explicit_and_policy_independent(self):
+        # The benchmark intentionally supersedes fleet policy choices and is
+        # deterministic for a matched seed.
+        central = Game(7).run(('early', 'slack_first'), coordinated=True)
+        same_central = Game(7).run(('reserve', 'reservation_aware'), coordinated=True)
+        self.assertEqual(central, same_central)
+        self.assertEqual(central['planner'], 'full_information_central_planner')
+        with self.assertRaisesRegex(ValueError, 'cannot be combined'):
+            Game(7).run(('reserve', 'reserve'), attacker='A', coordinated=True)
+
     def test_slack_first_prefers_less_route_slack_over_earlier_deadline(self):
         obs = dict(t=0, horizon=10, capacity=20, ports=[5,6],
             robots=[dict(id='A0',node=0,battery=20,cargo=None)],

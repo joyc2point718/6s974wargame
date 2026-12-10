@@ -54,8 +54,14 @@ for ax, title, ports in zip(axes, ['Distributed chargers', 'Centralized chargers
 fig.suptitle('Two charger layouts with equal total capacity', fontsize=24, weight='bold')
 save(fig, '01_charger_layouts', '12 nodes · 6 robots · 2 ports · 1 robot per port per turn. Robots may share nodes and edges.')
 
-labels = ['threshold', 'early', 'reserve', 'coordinated', 'central']
-names = ['Threshold', 'Early', 'Reserve', 'Coordinated', 'Central']
+planner_label = 'full_information_central' if 'full_information_central' in groups else 'coordinated'
+labels = ['threshold', 'early', 'reserve', planner_label, 'central']
+names = ['Threshold', 'Early', 'Reserve',
+         'Full-info planner' if planner_label == 'full_information_central' else 'Legacy coordination',
+         'Central layout']
+# Older committed evidence used the prior `coordinated` heuristic.  Preserve
+# figure regeneration for that historical CSV while new experiments use the
+# clearer full-information planner label.
 stats = [metric(l, 'total_value') for l in labels]
 fig, ax = plt.subplots(figsize=(12, 7))
 fig.subplots_adjust(left=.11, right=.97, top=.86, bottom=.2)
@@ -64,7 +70,10 @@ for i, (m, ci) in enumerate(stats):
     ax.text(i, m+ci+5, f'{m:.1f}', ha='center', fontsize=16, weight='bold')
 ax.set(title='On-time task value by policy and layout', ylabel='Total task value (points)', ylim=(0, 260))
 ax.yaxis.grid(True, color='#E1E7EC'); ax.set_axisbelow(True)
-save(fig, '02_policy_and_layout_results', '30 matched seeds. Error bars: mean ± 1.96 × sample standard error.\nCoordinated also changes the charging threshold and information available; it is a heuristic.')
+note = ('The full-information planner jointly routes and books chargers using private fleet state; it is a greedy comparator, not an optimum.'
+        if planner_label == 'full_information_central' else
+        'This historical CSV uses the retired coordination heuristic; rerun the experiment for the full-information planner.')
+save(fig, '02_policy_and_layout_results', '30 matched seeds. Error bars: mean ± 1.96 × sample standard error.\n' + note)
 
 scenarios = [('attack_A', 'A', 'reserve'), ('attack_B', 'B', 'reserve'),
              ('release_A', 'A', 'honest_release'), ('release_B', 'B', 'honest_release')]

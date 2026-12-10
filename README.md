@@ -22,6 +22,7 @@ python -m warehouse demo --seed 0 --policy-a slack_first --attacker A --attack-p
 python -m warehouse demo --seed 0 --attacker A --attack-policy reservation_snipe
 python -m warehouse demo --seed 0 --attacker A --release-tokens 5
 python -m warehouse demo --seed 0 --attacker A --release-tokens 5 --defense-policy reputation_first
+python -m warehouse demo --seed 0 --centralized
 python -m warehouse experiment --seeds 30
 python -m warehouse learn --episodes 100 --eval-seeds 30
 python -m warehouse learn-defense --episodes 500 --eval-seeds 100
@@ -139,11 +140,18 @@ These choices should be varied before treating results as substantive evidence.
 - `reservation_aware`: uses the 30% charging rule, but ranks reachable ports by
   public travel time plus delay to the earliest bookable free slot. It can choose
   a farther charger and requests that slot when one is available.
-- `coordinated` experiment: a neutral greedy five-step booking heuristic with
-  both fleets' battery information, built on the early policy. Lowest-battery
-  robots receive reachable free future slots first. It does not see future
-  arrivals. It is **not** an ILP, optimal scheduler, or upper bound, and its
-  information advantage confounds a pure coordination comparison.
+- `full_information_central` experiment: a joint routing and charger-booking
+  benchmark. It observes both fleets' current robots, batteries, and pending
+  tasks, assigns each fleet's tasks across its own robots by deadline then
+  route slack,
+  and assigns charging slots jointly in low-battery/deadline order. It does not
+  see future task arrivals and is a deterministic receding-horizon
+  heuristic—not an optimum—but it is explicitly an information-advantaged
+  central benchmark.
+  Compare it with the decentralized fleet policies to estimate a
+  model-specific coordination gap; do not present it as deployable under the
+  ordinary privacy assumptions. It is not an upper bound, since it is a greedy
+  algorithm rather than an optimal scheduler.
 - Attack gameplay and reservation abuse are separate choices. The two active
   attack policies combine with five gameplay policies for ten recommended
   attacker types. Active attacks have a five-attempt budget per game; an attempt
@@ -224,12 +232,12 @@ not a worst-case or equilibrium guarantee. `--defense-policy` independently
 selects the central token allocator. This is episode-level policy learning, not
 within-game route-level reinforcement learning.
 
-Next, add urgency-based allocation before introducing false-urgency attacks; add
-no-show booking timeouts; implement outages with equal failed-port capacity;
-measure recovery and worst-decile performance; evaluate asymmetric workloads
-and attack budgets. Improve the coordinated benchmark with explicit route and
-battery feasibility over its planning horizon. No false urgency, outages, or
-optimal scheduling is claimed in this prototype.
+Next, add a same-information coordination benchmark alongside the existing
+full-information central planner; add urgency-based allocation before
+introducing false-urgency attacks; add no-show booking timeouts; implement
+outages with equal failed-port capacity; measure recovery and worst-decile
+performance; and evaluate asymmetric workloads and attack budgets. No false
+urgency, outages, or optimal scheduling is claimed in this prototype.
 
 ## Git and GitHub
 
