@@ -4,6 +4,7 @@ import tempfile
 import unittest
 
 from warehouse.visualization import write_visualization
+from warehouse import Config, Game
 
 
 class VisualizationTests(unittest.TestCase):
@@ -40,3 +41,16 @@ class VisualizationTests(unittest.TestCase):
             (root / 'empty.json').write_text('{"result":{},"trace":[]}')
             with self.assertRaisesRegex(ValueError, 'nonempty'):
                 write_visualization(root / 'empty.json', None, root / 'viewer.html')
+
+    def test_viewer_includes_turn_by_turn_defense_token_state(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            game = Game(3, Config(release_tokens=2))
+            result = game.run(('reserve', 'reserve'), attacker='A')
+            trace = root / 'trace.json'
+            trace.write_text(json.dumps({'result': result, 'trace': game.trace}), encoding='utf-8')
+            html = write_visualization(trace, None, root / 'viewer.html').read_text(encoding='utf-8')
+            self.assertIn('Defender tokens', html)
+            self.assertIn('Tokens remaining', html)
+            self.assertIn('protected_slots', html)
+            self.assertIn('"tokens_budget": 2', html)

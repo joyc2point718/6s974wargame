@@ -50,6 +50,60 @@ in attack conditions. Run `tools/make_matchup_figures.py` after a matchup run to
 produce seven figures, each with Player 1 payoff, Player 2 payoff, and total
 payoff heatmaps. Figure generation requires matplotlib.
 
+## Three research questions
+
+Run these commands from the project root. They use fixed matched seeds and
+write separate output folders under `results/`. Each `summary.md` is the
+quickest human-readable result, while the CSV files retain every run and
+aggregate used to calculate it.
+
+```sh
+# How much do independent fleets lose relative to central planning?
+python -m warehouse experiment --seeds 100 --out results/question1
+
+# Which reservation attacks work, and what token budgets/rules recover loss?
+python -m warehouse attack-study --seeds 100 --token-budgets 0 1 2 5 8 \
+  --attacker-gameplay reserve --defender-gameplay reserve \
+  --out results/question2
+
+# Which charger placement is best alone and under fleet competition?
+python -m warehouse layout-study --seeds 100 --gameplay-policy reserve \
+  --out results/question3
+```
+
+Review the resulting files in an editor or file browser:
+
+- `results/question1/summary.md` — decentralized-policy results and the
+  `full_information_central` benchmark.
+- `results/question2/summary.md` and `effects.csv` — paired attack gains,
+  defender/total losses, token use, releases, and recovery by budget.
+- `results/question3/summary.md` and `matrix.csv` — center-distributed,
+  corner-distributed, centralized, and hybrid layouts under solo and competitive demand.
+
+Generate visual results after the corresponding studies complete (these plotting
+scripts require matplotlib):
+
+```sh
+python tools/make_attack_study_figures.py results/question2/effects.csv
+python tools/make_layout_study_figures.py results/question3/matrix.csv
+```
+
+The scripts write PNG and editable SVG files under each study's `figures/`
+folder. For a browser-viewable replay plus Question 1 charts, run:
+
+```sh
+python -m warehouse demo --seed 0 --policy-a reserve --policy-b reserve \
+  --attacker A --attack-policy reservation_snipe --release-tokens 5 \
+  --defense-policy absent_first --out results/question2/demo.json
+python -m warehouse visualize --trace results/question2/demo.json \
+  --runs results/question1/runs.csv --out results/viewer.html
+```
+
+Open `results/viewer.html` locally in a browser. The replay includes the token
+budget, remaining and allocated tokens, release interventions, and future
+protected slots for every turn. It is illustrative; the Markdown summaries and
+CSV aggregates are the evidence for the three questions.
+
 `learn-defense` trains Player 2's Exp3 learner over all 15 combinations of five
 gameplay policies and `none`, `absent_first`, or `reputation_first` token
 defense. Each episode samples a Player 1 gameplay policy and then an honest or
