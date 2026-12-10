@@ -53,4 +53,6 @@ class VisualizationTests(unittest.TestCase):
             self.assertIn('Defender tokens', html)
             self.assertIn('Tokens remaining', html)
             self.assertIn('protected_slots', html)
+            self.assertIn('protectedSlots', html)
+            self.assertNotIn('const protected=', html)
             self.assertIn('"tokens_budget": 2', html)
