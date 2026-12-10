@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import random
 from statistics import mean, stdev
-from .model import Config, Game
+from .model import Config, Game, LAYOUTS
 from .policies import ACTIVE_ATTACK_POLICIES, POLICIES, ATTACK_POLICIES, DEFENSE_POLICIES
 from .learning import Exp3, normalize_reward
 
@@ -32,7 +32,7 @@ def main():
     demo.add_argument('--defense-policy', choices=DEFENSE_POLICIES, default='absent_first')
     demo.add_argument('--defender', choices=('A', 'B'), default='B',
         help='fleet aligned with finite token defense')
-    demo.add_argument('--layout', choices=('distributed','central'), default='distributed')
+    demo.add_argument('--layout', choices=LAYOUTS, default='distributed')
     demo.add_argument('--centralized', action='store_true',
         help='use the full-information central-planner benchmark (ignores fleet policies)')
     demo.add_argument('--out', type=Path, default=Path('results/demo.json'))
@@ -51,6 +51,29 @@ def main():
     matchups.add_argument('--release-tokens', type=int, default=5,
         help='finite token budget in defended attack conditions')
     matchups.add_argument('--out', type=Path, default=Path('results/matchups'))
+    study = sub.add_parser('attack-study',
+        help='matched token-budget sweep and paired attack-effectiveness report')
+    study.add_argument('--seeds', type=int, default=100)
+    study.add_argument('--start-seed', type=int, default=0)
+    study.add_argument('--attacker-gameplay', choices=POLICIES, default='reserve')
+    study.add_argument('--defender-gameplay', choices=POLICIES, default='reserve')
+    study.add_argument('--attack-policies', nargs='+', choices=ACTIVE_ATTACK_POLICIES,
+        default=ACTIVE_ATTACK_POLICIES)
+    study.add_argument('--defense-policies', nargs='+', choices=DEFENSE_POLICIES,
+        default=DEFENSE_POLICIES)
+    study.add_argument('--token-budgets', nargs='+', type=int, default=(0, 1, 2, 5, 8),
+        help='non-negative release-token budgets; zero is the no-defense control')
+    study.add_argument('--attack-budget', type=int, default=5)
+    study.add_argument('--out', type=Path, default=Path('results/attack_study'))
+    layouts = sub.add_parser('layout-study',
+        help='matched layout-by-competition comparison')
+    layouts.add_argument('--seeds', type=int, default=100)
+    layouts.add_argument('--start-seed', type=int, default=0)
+    layouts.add_argument('--gameplay-policy', choices=POLICIES, default='reserve')
+    layouts.add_argument('--layouts', nargs='+',
+        choices=('distributed_center', 'distributed_corners', 'centralized', 'hybrid'),
+        default=('distributed_center', 'distributed_corners', 'centralized', 'hybrid'))
+    layouts.add_argument('--out', type=Path, default=Path('results/layout_study'))
     learn = sub.add_parser('learn', help='train and freeze an Exp3 policy selector')
     learn.add_argument('--episodes', type=int, default=100)
     learn.add_argument('--train-start-seed', type=int, default=0)
@@ -162,6 +185,180 @@ def main():
                 defense_policy=defense) for key, label, attack, defense, _, _ in scenarios],
             policies=list(POLICIES)))
         print(f'Saved {len(rows)} matched games and {len(matrix_rows)} policy-pair summaries to {args.out}')
+        return
+    if args.command == 'layout-study':
+        if args.seeds < 2:
+            parser.error('--seeds must be at least 2 for uncertainty estimates')
+        layout_configs = dict(distributed_center='distributed',
+            distributed_corners='distributed_corners', centralized='central', hybrid='hybrid')
+        rows = []
+        for layout_label in args.layouts:
+            for competition in (False, True):
+                for seed in range(args.start_seed, args.start_seed + args.seeds):
+                    result = Game(seed, Config(layout=layout_configs[layout_label],
+                        competition=competition)).run((args.gameplay_policy, args.gameplay_policy))
+                    active = ('A', 'B') if competition else ('A',)
+                    fleets = [result['fleets'][fleet] for fleet in active]
+                    arrived = sum(fleet['arrived'] for fleet in fleets)
+                    completed = sum(fleet['completed'] for fleet in fleets)
+                    total_payoff = sum(fleet['payoff'] for fleet in fleets)
+                    rows.append(dict(seed=seed, layout=layout_label,
+                        configured_layout=layout_configs[layout_label],
+                        ports='-'.join(map(str, result['ports'])),
+                        competition='competition' if competition else 'solo',
+                        active_fleets=len(active), gameplay_policy=args.gameplay_policy,
+                        total_task_value=result['total_value'], total_payoff=total_payoff,
+                        active_fleet_mean_payoff=total_payoff / len(active),
+                        arrived_tasks=arrived, completed_tasks=completed,
+                        active_completion_rate=completed / arrived if arrived else 0,
+                        min_active_completion_rate=min(fleet['completion_rate'] for fleet in fleets),
+                        charging_waits=sum(fleet['wait'] for fleet in fleets),
+                        energy=sum(fleet['energy'] for fleet in fleets),
+                        charged_slots=result['charged_slots']))
+        metric_names = ('total_task_value', 'total_payoff', 'active_fleet_mean_payoff',
+            'active_completion_rate', 'min_active_completion_rate', 'charging_waits', 'energy')
+        matrix_rows = []
+        for layout_label in args.layouts:
+            for competition_label in ('solo', 'competition'):
+                selected = [row for row in rows if row['layout'] == layout_label and
+                            row['competition'] == competition_label]
+                aggregate = dict(layout=layout_label, competition=competition_label,
+                    gameplay_policy=args.gameplay_policy, seeds=len(selected))
+                for metric in metric_names:
+                    values = [row[metric] for row in selected]
+                    aggregate[f'mean_{metric}'] = mean(values)
+                    aggregate[f'ci_{metric}'] = 1.96 * stdev(values) / len(values)**.5
+                matrix_rows.append(aggregate)
+        args.out.mkdir(parents=True, exist_ok=True)
+        for name, values in [('runs.csv', rows), ('matrix.csv', matrix_rows)]:
+            with (args.out / name).open('w', newline='', encoding='utf-8') as stream:
+                writer = csv.DictWriter(stream, fieldnames=list(values[0]))
+                writer.writeheader()
+                writer.writerows(values)
+        save_json(args.out / 'metadata.json', dict(seeds=args.seeds, start_seed=args.start_seed,
+            gameplay_policy=args.gameplay_policy, layouts=list(args.layouts),
+            layout_definitions=dict(distributed_center='ports at central nodes 5 and 6',
+                distributed_corners='ports at opposite corners 0 and 11',
+                centralized='two independent ports co-located at node 5',
+                hybrid='mirrored center-plus-corner ports: [5,0] on even seeds, [6,11] on odd seeds'),
+            competition_conditions=['solo: Fleet A only', 'competition: Fleets A and B']))
+        summary = ['# Layout-by-competition study', '',
+            f'{args.seeds} matched seeds with `{args.gameplay_policy}` gameplay policy.',
+            'All layouts have two one-robot-per-turn ports. Solo runs suppress Fleet B task arrivals and actions; '
+            'use completion rates or mean active-fleet payoff—not raw total value—to compare demand levels.', '',
+            '| Layout | Competition | Total task value | Mean active-fleet payoff | Active completion rate | '
+            'Minimum active completion | Charging waits | Energy |',
+            '|---|---|---:|---:|---:|---:|---:|---:|']
+        for row in matrix_rows:
+            cell = lambda metric: f"{row[f'mean_{metric}']:.3f} ± {row[f'ci_{metric}']:.3f}"
+            summary.append('| {layout} | {competition} | {value} | {payoff} | {completion} | {minimum} | {waits} | {energy} |'.format(
+                **row, value=cell('total_task_value'), payoff=cell('active_fleet_mean_payoff'),
+                completion=cell('active_completion_rate'), minimum=cell('min_active_completion_rate'),
+                waits=cell('charging_waits'), energy=cell('energy')))
+        (args.out / 'summary.md').write_text('\n'.join(summary) + '\n', encoding='utf-8')
+        print(f'Saved {len(rows)} matched runs and {len(matrix_rows)} layout-condition summaries to {args.out}')
+        return
+    if args.command == 'attack-study':
+        if args.seeds < 2:
+            parser.error('--seeds must be at least 2 for uncertainty estimates')
+        if args.attack_budget < 0 or any(budget < 0 for budget in args.token_budgets):
+            parser.error('--attack-budget and --token-budgets must be non-negative')
+        budgets = tuple(sorted({0, *args.token_budgets}))
+        # A zero budget has no allocation policy, so include it once rather
+        # than duplicating identical absent/reputation rows.
+        conditions = [(0, 'none')] + [(budget, defense)
+            for budget in budgets if budget > 0 for defense in args.defense_policies]
+        estimate = lambda values: (mean(values), 1.96 * stdev(values) / len(values)**.5)
+        raw_rows = []
+        paired = {}
+        for attack_policy in args.attack_policies:
+            for tokens, defense_policy in conditions:
+                for seed in range(args.start_seed, args.start_seed + args.seeds):
+                    config = Config(release_tokens=tokens, attack_budget=args.attack_budget)
+                    common = dict(seed=seed, attack_policy=attack_policy,
+                        defense_policy=defense_policy, token_budget=tokens,
+                        attacker_gameplay=args.attacker_gameplay,
+                        defender_gameplay=args.defender_gameplay,
+                        attack_budget=args.attack_budget)
+                    for mode in ('honest', 'attack'):
+                        result = Game(seed, config).run(
+                            (args.attacker_gameplay, args.defender_gameplay),
+                            attacker='A' if mode == 'attack' else None,
+                            attack_policy=attack_policy, defense_policy=(defense_policy
+                                if defense_policy != 'none' else 'absent_first'), defender='B')
+                        attacker, defender = result['fleets']['A'], result['fleets']['B']
+                        row = dict(**common, mode=mode,
+                            attacker_payoff=attacker['payoff'], defender_payoff=defender['payoff'],
+                            total_payoff=attacker['payoff'] + defender['payoff'],
+                            total_task_value=result['total_value'],
+                            attack_attempts=attacker['attacks'], no_shows=result['no_shows'],
+                            wasted_slots=result['wasted_slots'], charged_slots=result['charged_slots'],
+                            tokens_allocated=result['defense']['tokens_allocated'],
+                            defense_interventions=result['defense']['interventions'])
+                        raw_rows.append(row)
+                        paired[attack_policy, defense_policy, tokens, seed, mode] = row
+
+        effect_rows = []
+        for attack_policy in args.attack_policies:
+            no_defense_losses = {}
+            for seed in range(args.start_seed, args.start_seed + args.seeds):
+                honest = paired[attack_policy, 'none', 0, seed, 'honest']
+                attacked = paired[attack_policy, 'none', 0, seed, 'attack']
+                no_defense_losses[seed] = honest['defender_payoff'] - attacked['defender_payoff']
+            for tokens, defense_policy in conditions:
+                paired_rows = [(paired[attack_policy, defense_policy, tokens, seed, 'honest'],
+                                paired[attack_policy, defense_policy, tokens, seed, 'attack'])
+                               for seed in range(args.start_seed, args.start_seed + args.seeds)]
+                def paired_metric(function):
+                    return [function(honest, attacked) for honest, attacked in paired_rows]
+                metrics = {
+                    'attacker_payoff_gain': paired_metric(lambda h, a: a['attacker_payoff'] - h['attacker_payoff']),
+                    'defender_payoff_loss': paired_metric(lambda h, a: h['defender_payoff'] - a['defender_payoff']),
+                    'total_payoff_loss': paired_metric(lambda h, a: h['total_payoff'] - a['total_payoff']),
+                    'task_value_loss': paired_metric(lambda h, a: h['total_task_value'] - a['total_task_value']),
+                    'attacks_attempted': [attacked['attack_attempts'] for _, attacked in paired_rows],
+                    'no_shows': [attacked['no_shows'] for _, attacked in paired_rows],
+                    'wasted_slots': [attacked['wasted_slots'] for _, attacked in paired_rows],
+                    'tokens_allocated': [attacked['tokens_allocated'] for _, attacked in paired_rows],
+                    'defense_interventions': [attacked['defense_interventions'] for _, attacked in paired_rows],
+                    'defender_loss_reduction': [no_defense_losses[seed] - (honest['defender_payoff'] - attacked['defender_payoff'])
+                        for seed, (honest, attacked) in zip(range(args.start_seed, args.start_seed + args.seeds), paired_rows)]}
+                row = dict(attack_policy=attack_policy, defense_policy=defense_policy,
+                    token_budget=tokens, seeds=args.seeds)
+                for name, values in metrics.items():
+                    row[f'mean_{name}'], row[f'ci_{name}'] = estimate(values)
+                effect_rows.append(row)
+
+        args.out.mkdir(parents=True, exist_ok=True)
+        for name, rows in [('runs.csv', raw_rows), ('effects.csv', effect_rows)]:
+            with (args.out / name).open('w', newline='', encoding='utf-8') as stream:
+                writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+                writer.writeheader()
+                writer.writerows(rows)
+        save_json(args.out / 'metadata.json', dict(seeds=args.seeds, start_seed=args.start_seed,
+            attacker='A', defender='B', attacker_gameplay=args.attacker_gameplay,
+            defender_gameplay=args.defender_gameplay, attack_policies=list(args.attack_policies),
+            defense_policies=list(args.defense_policies), token_budgets=list(budgets),
+            attack_budget=args.attack_budget,
+            conditions=[dict(token_budget=tokens, defense_policy=policy)
+                for tokens, policy in conditions]))
+        summary = ['# Attack-effectiveness and token-budget sweep', '',
+            f'{args.seeds} matched seeds, Player 1 / Fleet A attacks and Player 2 / Fleet B is defended.',
+            'Every attack run is paired with an honest run on the same seed, attack budget, '
+            'and defender configuration. Positive loss means the attack reduced that outcome.', '',
+            '| Attack | Defense | Tokens | Attacker payoff gain | Defender payoff loss | Total payoff loss | '
+            'Defender loss reduction vs no defense | Attacks | Wasted slots | Tokens used | Releases |',
+            '|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|']
+        for row in effect_rows:
+            cell = lambda name: f"{row[f'mean_{name}']:.2f} ± {row[f'ci_{name}']:.2f}"
+            summary.append('| {attack_policy} | {defense_policy} | {token_budget} | {gain} | {loss} | {total} | '
+                '{recovery} | {attempts} | {wasted} | {allocated} | {interventions} |'.format(
+                    **row, gain=cell('attacker_payoff_gain'), loss=cell('defender_payoff_loss'),
+                    total=cell('total_payoff_loss'), recovery=cell('defender_loss_reduction'),
+                    attempts=cell('attacks_attempted'), wasted=cell('wasted_slots'),
+                    allocated=cell('tokens_allocated'), interventions=cell('defense_interventions')))
+        (args.out / 'summary.md').write_text('\n'.join(summary) + '\n', encoding='utf-8')
+        print(f'Saved {len(raw_rows)} matched runs and {len(effect_rows)} attack-effect summaries to {args.out}')
         return
     if args.command == 'learn-defense':
         if args.episodes < 1 or args.eval_seeds < 2:

@@ -19,6 +19,24 @@ class GameTests(unittest.TestCase):
         b.run(('early','threshold'))
         self.assertEqual(dict(a.schedule),dict(b.schedule))
 
+    def test_layout_variants_and_solo_mode_preserve_fleet_a_workload(self):
+        center = Game(4, Config(layout='distributed'))
+        corners = Game(4, Config(layout='distributed_corners'))
+        central = Game(4, Config(layout='central'))
+        hybrid_even = Game(4, Config(layout='hybrid'))
+        hybrid_odd = Game(5, Config(layout='hybrid'))
+        self.assertEqual(center.ports, [5, 6])
+        self.assertEqual(corners.ports, [0, 11])
+        self.assertEqual(central.ports, [5, 5])
+        self.assertEqual(hybrid_even.ports, [5, 0])
+        self.assertEqual(hybrid_odd.ports, [6, 11])
+        competition = Game(4, Config(competition=True))
+        solo = Game(4, Config(competition=False))
+        a_tasks = lambda game: [task for turn in game.schedule.values() for task in turn
+                                if task['fleet'] == 'A']
+        self.assertEqual(a_tasks(competition), a_tasks(solo))
+        self.assertFalse(any(task['fleet'] == 'B' for turn in solo.schedule.values() for task in turn))
+
     def test_information_boundary(self):
         g = Game()
         obs = g.observe('A')

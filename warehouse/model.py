@@ -4,6 +4,7 @@ from collections import defaultdict
 import random
 import warnings
 
+LAYOUTS = ('distributed', 'distributed_corners', 'central', 'hybrid')
 
 @dataclass(frozen=True)
 class Config:
@@ -15,6 +16,7 @@ class Config:
     release_tokens: int = 0
     layout: str = 'distributed'
     attack_budget: int = 5
+    competition: bool = True
 
     def __post_init__(self):
         if self.horizon < 1 or not 0 <= self.arrival <= 1:
@@ -24,7 +26,7 @@ class Config:
             raise ValueError('invalid battery or attack parameters')
         if self.release_missed and self.release_tokens:
             raise ValueError('unlimited release and release tokens are mutually exclusive')
-        if self.layout not in ('distributed', 'central'):
+        if self.layout not in LAYOUTS:
             raise ValueError('unknown charger layout')
 
 
@@ -43,7 +45,16 @@ def next_node(a, b):
 class Game:
     def __init__(self, seed=0, config=None):
         self.seed, self.cfg = seed, config or Config()
-        self.ports = [5, 6] if self.cfg.layout == 'distributed' else [5, 5]
+        if self.cfg.layout == 'distributed':
+            self.ports = [5, 6]
+        elif self.cfg.layout == 'distributed_corners':
+            self.ports = [0, 11]
+        elif self.cfg.layout == 'central':
+            self.ports = [5, 5]
+        else:
+            # Mirrored central-plus-corner variants prevent the hybrid layout
+            # from systematically favoring either fleet's initial positions.
+            self.ports = [5, 0] if seed % 2 == 0 else [6, 11]
         # Independent randomness keeps arrivals identical across policies/defenses.
         arrivals, initial = random.Random(seed), random.Random(seed + 100000)
         self.tie = random.Random(seed + 200000)
@@ -54,8 +65,9 @@ class Game:
                 if arrivals.random() < self.cfg.arrival:
                     pickup, drop = arrivals.sample(range(12), 2)
                     deadline = min(self.cfg.horizon - 1, t + arrivals.randint(10, 18))
-                    self.schedule[t].append(dict(id=k, fleet=fleet, pickup=pickup,
-                        drop=drop, deadline=deadline, value=10, status='pending'))
+                    if self.cfg.competition or fleet == 'A':
+                        self.schedule[t].append(dict(id=k, fleet=fleet, pickup=pickup,
+                            drop=drop, deadline=deadline, value=10, status='pending'))
                     k += 1
         self.robots = {f'{f}{i}': dict(id=f'{f}{i}', fleet=f,
             node=(i * 4 if f == 'A' else i * 4 + 3),
@@ -472,6 +484,8 @@ class Game:
             else:
                 # Both fleets decide from pre-action observations.
                 for f, policy in zip(('A','B'), policies):
+                    if not self.cfg.competition and f == 'B':
+                        continue
                     observation = self.observe(f)
                     ignored = {(slot, port, robot) for (slot, port), robot in self.decoys.items()
                                if robot.startswith(f) and slot >= self.t}
@@ -500,7 +514,8 @@ class Game:
                                 if defender is not None and self.robots[rid]['fleet'] == defender}
             self.allocate_release_tokens(defense_policy, defender, defender_actions)
             self.transition(actions)
-        result = dict(seed=self.seed, config=asdict(self.cfg),
+        active_fleets = ('A', 'B') if self.cfg.competition else ('A',)
+        result = dict(seed=self.seed, config=asdict(self.cfg), ports=list(self.ports),
             planner='full_information_central_planner' if coordinated else 'decentralized_fleet_policies',
             fleets={}, wasted_slots=self.wasted,
             no_shows=self.no_shows, charged_slots=self.charged,
@@ -514,5 +529,5 @@ class Game:
             result['fleets'][f] = dict(s, payoff=10*s['completed']-5*s['missed']-.1*s['energy'],
                 completion_rate=s['completed']/s['arrived'] if s['arrived'] else 0)
         result['total_value'] = 10*sum(s['completed'] for s in self.stats.values())
-        result['min_completion_rate'] = min(s['completion_rate'] for s in result['fleets'].values())
+        result['min_completion_rate'] = min(result['fleets'][f]['completion_rate'] for f in active_fleets)
         return result

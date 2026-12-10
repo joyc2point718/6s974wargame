@@ -32,7 +32,7 @@ function render(){
  const s=steps[index];$('scrub').value=index;$('turn').textContent=`Turn ${s.t} / ${steps[steps.length-1].t}`;
  let svg='';
  for(let n=0;n<12;n++){const [x,y]=xy(n);for(const dest of [n%4<3?n+1:null,n<8?n+4:null])if(dest!==null){const [a,b]=xy(dest);svg+=`<path d="M${x} ${y} L${a} ${b}" stroke="#3b506b" stroke-width="3"/>`;}}
- const ports=cfg.layout==='central'?[5,5]:[5,6];
+ const ports=game.result.ports || (cfg.layout==='central'?[5,5]:[5,6]);
  for(let n=0;n<12;n++){const [x,y]=xy(n),ps=ports.map((node,p)=>node===n?p:null).filter(p=>p!==null);svg+=`<rect x="${x-54}" y="${y-34}" width="108" height="78" rx="12" fill="${ps.length?'#203d40':'#1d2d43'}" stroke="${ps.length?'#86cdb4':'#3b506b'}"/><text x="${x-44}" y="${y-16}" fill="#a6b6cb" font-size="12">${n}${ps.length?' · P'+ps.join('/P'):''}</text>`;
  const robots=s.robots.filter(r=>r.node===n);robots.forEach((r,i)=>{const rx=x-35+(i%3)*35,ry=y+5+Math.floor(i/3)*23;svg+=`<rect x="${rx-15}" y="${ry-10}" width="31" height="20" rx="6" fill="${color(r.fleet)}"/><text x="${rx}" y="${ry+4}" text-anchor="middle" fill="#0d1522" font-size="11" font-weight="700">${esc(r.id)}</text>`;});}
  $('map').innerHTML=svg;

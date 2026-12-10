@@ -28,6 +28,8 @@ python -m warehouse learn --episodes 100 --eval-seeds 30
 python -m warehouse learn-defense --episodes 500 --eval-seeds 100
 python -m warehouse learn --episodes 500 --opponent-policies threshold early reserve
 python -m warehouse matchups --seeds 30
+python -m warehouse attack-study --seeds 100 --token-budgets 0 1 2 5 8
+python -m warehouse layout-study --seeds 100
 python tools/make_matchup_figures.py results/matchups/matrix.csv
 python -m warehouse visualize --runs examples/runs.csv
 python -m unittest discover -s tests -v
@@ -93,8 +95,10 @@ Nodes 0–11 form a 3-row × 4-column grid, numbered row-major. Horizontal and
 vertical neighbors are connected; moving across a row boundary is forbidden.
 There are three robots per fleet and 50 turns, numbered 0–49. Each robot carries
 one item. Fleets have independent tasks, maximize their own payoff, and do not
-collide or obstruct paths. Distributed ports are at nodes 5 and 6; the central
-layout has two independent ports at node 5. Port IDs are 0 and 1.
+collide or obstruct paths. The capacity-matched layouts each have two independent
+one-robot-per-turn ports: center-distributed (nodes 5 and 6), corner-distributed
+(nodes 0 and 11), centralized (two ports at node 5), and hybrid (a core port and
+a corner port, mirrored across seeds). Port IDs are 0 and 1.
 
 1. Each fleet independently receives a task with probability 0.3.
 2. Each controller observes its own robots/batteries and pending tasks, plus
@@ -231,6 +235,45 @@ CSVs. This trains for average performance against that specified opponent mix,
 not a worst-case or equilibrium guarantee. `--defense-policy` independently
 selects the central token allocator. This is episode-level policy learning, not
 within-game route-level reinforcement learning.
+
+## Attack-effectiveness study
+
+`attack-study` is the matched-seed experiment for reservation manipulation. It
+fixes Player 1 / Fleet A as the attacker and Player 2 / Fleet B as the defended
+fleet, then evaluates every active attack against an honest run on the same
+seed, gameplay policies, attack budget, and defender configuration. By default
+it sweeps token budgets `0, 1, 2, 5, 8` and both allocation rules. Budget zero
+appears once as the no-defense control.
+
+```sh
+python -m warehouse attack-study --seeds 100 --token-budgets 0 1 2 5 8 \
+  --attacker-gameplay reserve --defender-gameplay reserve
+```
+
+It writes `runs.csv` (every honest/attacked pair), `effects.csv` (means and
+descriptive 95% intervals), `metadata.json`, and `summary.md` under
+`results/attack_study/`. The paired metrics are attacker payoff gain, defender
+payoff loss, total-payoff loss, task-value loss, attempted attacks, no-shows,
+wasted slots, allocated tokens, and actual release interventions. “Defender
+loss reduction” is defender-loss improvement relative to the zero-token
+control; a positive value indicates recovery.
+
+## Layout-by-competition study
+
+`layout-study` compares the four equal-capacity layouts under one active fleet
+and under two competing fleets. Its hybrid layout alternates mirrored port pairs
+`[5, 0]` and `[6, 11]` across seed parity, avoiding a built-in advantage for
+Fleet A or B. Solo games retain Fleet A's matched task stream while suppressing
+Fleet B's arrivals and actions; therefore use active completion rate or mean
+active-fleet payoff, rather than raw total task value, when comparing solo with
+competition.
+
+```sh
+python -m warehouse layout-study --seeds 100 --gameplay-policy reserve
+```
+
+It writes per-game `runs.csv`, aggregated `matrix.csv`, metadata, and a
+summary table to `results/layout_study/`.
 
 Next, add a same-information coordination benchmark alongside the existing
 full-information central planner; add urgency-based allocation before
